@@ -1,87 +1,1021 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>Админ-панель — Arizona Faraway 26</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0d14;--surface:#121622;--surface2:#191f2e;--line:#293146;--text:#eef2ff;--muted:#929bb2;--accent:#8b7cff;--accent2:#5c4ee8;--green:#34d399;--red:#fb7185;--amber:#fbbf24}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1d1b3a 0,transparent 35%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1440px;margin:auto;padding:28px}.topbar{display:flex;align-items:center;gap:14px;margin-bottom:26px}.brandmark{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,var(--accent),#bd68e8);font-size:22px;box-shadow:0 8px 30px #8b7cff35}.brand h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.4px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px}.identity{color:#c4bfff;background:#8b7cff18;border:1px solid #8b7cff55;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700}.status{font-size:12px;color:var(--green);display:flex;gap:7px;align-items:center}.status:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor}.nav{display:flex;gap:6px;flex-wrap:wrap;padding:7px;background:#ffffff06;border:1px solid var(--line);border-radius:15px;margin-bottom:22px}.nav button{border:0;color:var(--muted);background:transparent;padding:10px 15px;border-radius:10px;font-weight:650}.nav button:hover{color:var(--text);background:#ffffff08}.nav button.active{background:linear-gradient(120deg,var(--accent2),var(--accent));color:white;box-shadow:0 5px 18px #6655e533}.view{display:none}.view.active{display:block}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}.panel{grid-column:span 12;background:linear-gradient(145deg,#151a28,#111520);border:1px solid var(--line);border-radius:18px;padding:22px;min-width:0}.panel.half{grid-column:span 6}.panel h2{margin:0 0 15px;font-size:15px;display:flex;align-items:center;gap:9px}.panel h2 .ico{width:30px;height:30px;border-radius:9px;background:#8b7cff1c;display:grid;place-items:center}.hint{color:var(--muted);font-size:12.5px;margin:-5px 0 16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.stat{background:#0b0e17;border:1px solid var(--line);border-radius:13px;padding:16px}.stat strong{font-size:27px;display:block;color:#b5aaff}.stat span{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field label{font-size:12px;color:#b9c1d5;font-weight:650}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#0b0e17;color:var(--text);padding:11px 12px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #8b7cff20}.field textarea{min-height:230px;resize:vertical;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:14px}.full{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.btn{border:1px solid transparent;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px}.primary{background:linear-gradient(120deg,var(--accent2),var(--accent));color:white}.ghost{background:#ffffff06;border-color:var(--line);color:var(--text)}.success{background:#10b98120;border-color:#34d39955;color:var(--green)}.danger{background:#fb718515;border-color:#fb718555;color:var(--red)}.small{padding:6px 10px;font-size:11.5px}.btn:disabled{opacity:.55;cursor:wait}.list{display:flex;flex-direction:column;gap:8px}.item{display:flex;align-items:center;gap:12px;background:#0b0e1780;border:1px solid var(--line);border-radius:11px;padding:11px 13px;min-width:0}.tag{flex-shrink:0;font:11px ui-monospace,monospace;color:#b9b0ff;background:#8b7cff15;border:1px solid #8b7cff35;border-radius:7px;padding:3px 7px}.item-title{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:12.5px}.item-actions{display:flex;gap:6px;flex-shrink:0}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:11px}.preview{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#090c13;border:1px solid var(--line);border-radius:12px;padding:14px;color:#c5cce0;font:11.5px/1.6 ui-monospace,monospace}.checklist{display:grid;gap:12px}.checklist label{display:flex;align-items:center;gap:10px;cursor:pointer}.checklist input{accent-color:var(--accent);width:16px;height:16px}.editor-head{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.editor-head .active{background:var(--accent2);color:white}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#171d2a;border:1px solid var(--green);color:var(--green);padding:12px 18px;border-radius:12px;box-shadow:0 15px 50px #0008;transition:.2s;z-index:20;max-width:90vw}.toast.show{opacity:1;transform:translate(-50%,0)}.toast.error{border-color:var(--red);color:var(--red)}.gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:#090b12ed;backdrop-filter:blur(16px)}.gate-card{width:min(440px,100%);padding:30px;background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 90px #0008}.gate-card h2{margin:0 0 7px;font-size:22px}.gate-card p{color:var(--muted);margin:0 0 22px}.gate-card .field{margin-bottom:13px}.gate-card a{color:#b5aaff}.role-warning{color:var(--red);font-weight:700}.editor{margin-top:18px}.split{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media(max-width:850px){.shell{padding:18px}.panel.half{grid-column:span 12}.topbar{align-items:flex-start;flex-wrap:wrap}.top-actions{margin-left:0;width:100%;flex-wrap:wrap}.nav{overflow-x:auto;flex-wrap:nowrap}.nav button{white-space:nowrap}.formgrid{grid-template-columns:1fr}}@media(max-width:480px){.stats{grid-template-columns:1fr}.item{align-items:flex-start;flex-wrap:wrap}.item-title{flex-basis:100%;order:2}.item-actions{margin-left:auto}.panel{padding:16px}}
-</style></head>
+:root {
+  color-scheme: dark;
+  --bg: #0b0d14; --surface: #121622; --surface2: #191f2e; --line: #293146;
+  --text: #eef2ff; --muted: #929bb2; --accent: #8b7cff; --accent2: #5c4ee8;
+  --green: #34d399; --red: #fb7185; --amber: #fbbf24;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: radial-gradient(ellipse at 12% 0%, #1d1b3a 0, transparent 35%), var(--bg);
+  color: var(--text); font: 14px/1.5 Inter, system-ui, -apple-system, Segoe UI, sans-serif; min-height: 100vh;
+}
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+
+/* === LAYOUT === */
+.shell { max-width: 1440px; margin: auto; padding: 28px; }
+.topbar { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+.brandmark {
+  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), #bd68e8); font-size: 22px; box-shadow: 0 8px 30px #8b7cff35;
+}
+.brand h1 { font-size: 19px; margin: 0; font-weight: 800; letter-spacing: -.4px; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.identity { color: #c4bfff; background: #8b7cff18; border: 1px solid #8b7cff55; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.status { font-size: 12px; color: var(--green); display: flex; gap: 7px; align-items: center; }
+.status:before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 12px currentColor; }
+
+/* === NAV === */
+.nav { display: flex; gap: 6px; flex-wrap: wrap; padding: 7px; background: #ffffff06; border: 1px solid var(--line); border-radius: 15px; margin-bottom: 22px; }
+.nav button { border: 0; color: var(--muted); background: transparent; padding: 10px 15px; border-radius: 10px; font-weight: 650; }
+.nav button:hover { color: var(--text); background: #ffffff08; }
+.nav button.active { background: linear-gradient(120deg, var(--accent2), var(--accent)); color: white; box-shadow: 0 5px 18px #6655e533; }
+
+/* === VIEWS === */
+.view { display: none; }
+.view.active { display: block; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.panel { grid-column: span 12; background: linear-gradient(145deg, #151a28, #111520); border: 1px solid var(--line); border-radius: 18px; padding: 22px; min-width: 0; }
+.panel.half { grid-column: span 6; }
+.panel h2 { margin: 0 0 15px; font-size: 15px; display: flex; align-items: center; gap: 9px; }
+.panel h2 .ico { width: 30px; height: 30px; border-radius: 9px; background: #8b7cff1c; display: grid; place-items: center; }
+.hint { color: var(--muted); font-size: 12.5px; margin: -5px 0 16px; }
+
+/* === STATS & FORMS === */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat { background: #0b0e17; border: 1px solid var(--line); border-radius: 13px; padding: 16px; }
+.stat strong { font-size: 27px; display: block; color: #b5aaff; }
+.stat span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .7px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label { font-size: 12px; color: #b9c1d5; font-weight: 650; }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #0b0e17; color: var(--text); padding: 11px 12px; outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #8b7cff20; }
+.field textarea { min-height: 230px; resize: vertical; font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.formgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-bottom: 14px; }
+.full { grid-column: 1 / -1; }
+.actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+
+/* === BUTTONS === */
+.btn { border: 1px solid transparent; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.primary { background: linear-gradient(120deg, var(--accent2), var(--accent)); color: white; }
+.ghost { background: #ffffff06; border-color: var(--line); color: var(--text); }
+.success { background: #10b98120; border-color: #34d39955; color: var(--green); }
+.danger { background: #fb718515; border-color: #fb718555; color: var(--red); }
+.small { padding: 6px 10px; font-size: 11.5px; }
+.btn:disabled { opacity: .55; cursor: wait; }
+
+/* === LISTS === */
+.list { display: flex; flex-direction: column; gap: 8px; }
+.item { display: flex; align-items: center; gap: 12px; background: #0b0e1780; border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; min-width: 0; transition: .2s; }
+.item:hover { border-color: var(--accent); background: #191f2e80; }
+.tag { flex-shrink: 0; font: 11px ui-monospace, monospace; color: #b9b0ff; background: #8b7cff15; border: 1px solid #8b7cff35; border-radius: 7px; padding: 3px 7px; }
+.item-title { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 12.5px; }
+.item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.empty { padding: 25px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 11px; }
+
+/* === GITHUB EXPLORER === */
+.breadcrumbs { font-family: monospace; font-size: 13px; color: var(--muted); margin-bottom: 12px; padding: 10px; background: #0b0e17; border-radius: 8px; border: 1px solid var(--line); }
+.breadcrumbs a { color: var(--accent); text-decoration: none; font-weight: bold; }
+.breadcrumbs a:hover { text-decoration: underline; }
+.folder-icon { color: #fbbf24; font-size: 16px; }
+.file-icon { color: #8b7cff; font-size: 16px; }
+
+/* === EDITOR === */
+.preview { max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; background: #090c13; border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: #c5cce0; font: 11.5px/1.6 ui-monospace, monospace; }
+.editor-head { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.editor-head .active { background: var(--accent2); color: white; }
+
+/* === OTHER === */
+.checklist { display: grid; gap: 12px; }
+.checklist label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.checklist input { accent-color: var(--accent); width: 16px; height: 16px; }
+.toast { position: fixed; left: 50%; bottom: 25px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: #171d2a; border: 1px solid var(--green); color: var(--green); padding: 12px 18px; border-radius: 12px; box-shadow: 0 15px 50px #0008; transition: .2s; z-index: 20; max-width: 90vw; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { border-color: var(--red); color: var(--red); }
+.gate { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: #090b12ed; backdrop-filter: blur(16px); }
+.gate-card { width: min(440px, 100%); padding: 30px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 90px #0008; }
+.gate-card h2 { margin: 0 0 7px; font-size: 22px; }
+.gate-card p { color: var(--muted); margin: 0 0 22px; }
+.gate-card .field { margin-bottom: 13px; }
+.gate-card a { color: #b5aaff; }
+.role-warning { color: var(--red); font-weight: 700; }
+.split { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+@media(max-width: 850px) {
+  .shell { padding: 18px; }
+  .panel.half { grid-column: span 12; }
+  .topbar { align-items: flex-start; flex-wrap: wrap; }
+  .top-actions { margin-left: 0; width: 100%; flex-wrap: wrap; }
+  .nav { overflow-x: auto; flex-wrap: nowrap; }
+  .nav button { white-space: nowrap; }
+  .formgrid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
 <body>
-<div class="gate" id="gate"><form class="gate-card" id="loginForm"><div class="brandmark" style="margin-bottom:18px">🔐</div><h2>Вход в админ-панель</h2><p>Используй данные, выданные Telegram-ботом.</p><div class="field"><label for="loginCode">Логин-код</label><input id="loginCode" autocomplete="username" placeholder="azfw_xxxxxx" required></div><div class="field"><label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" required></div><div class="field"><label for="adminCode">Админ-код</label><input id="adminCode" maxlength="4" inputmode="numeric" placeholder="0000" required></div><button class="btn primary" id="loginBtn" style="width:100%;margin-top:7px">Войти →</button><p style="margin:18px 0 0;text-align:center">Нет доступа? <a href="https://t.me/arizona_faraway26" target="_blank" rel="noopener">Напиши боту</a></p></form></div>
-<div class="shell hidden" id="app"><header class="topbar"><div class="brandmark">⚙</div><div class="brand"><h1>Админ-панель</h1><p>Arizona Faraway — 26 · управление сайтом</p></div><div class="top-actions"><span class="identity" id="identity">Загрузка…</span><span class="status" id="status">Онлайн</span><button class="btn danger small" id="logout">Выйти ↗</button></div></header>
-<nav class="nav" id="nav"><button class="active" data-view="dashboard">📊 Обзор</button><button data-view="news">📰 Новости</button><button data-view="community">💬 Посты</button><button data-view="telegram">✈ Telegram</button><button data-view="github">🐙 GitHub CMS</button><button data-view="sections">🧩 Разделы</button><button data-view="moderators">📝 Модерация</button><button data-view="roles">👑 Роли</button></nav>
-<section class="view active" id="view-dashboard"><div class="grid">
-<article class="panel"><h2><span class="ico">📊</span>Статистика сайта</h2><div class="stats"><div class="stat"><strong id="statPosts">—</strong><span>Постов</span></div><div class="stat"><strong id="statApps">—</strong><span>Заявок</span></div><div class="stat"><strong id="statAdmins">—</strong><span>Админов</span></div></div><button class="btn ghost small" id="refreshStats">↻ Обновить данные</button></article>
-<article class="panel half"><h2><span class="ico">🛠</span>Техническое обслуживание</h2><p class="hint">Посетители увидят заглушку, администраторы смогут продолжить работу.</p><div class="actions"><button class="btn danger" id="toggleMaint">Включить тех.режим</button><button class="btn success hidden" id="toggleMaintOff">Выключить тех.режим</button></div></article>
-<article class="panel half"><h2><span class="ico">🔑</span>Смена пароля</h2><p class="hint">После смены пароля старые сессии будут сброшены.</p><div class="field"><label for="newPass">Новый пароль</label><input type="password" id="newPass" placeholder="Минимум 4 символа"></div><button class="btn primary" id="changePassBtn" style="margin-top:12px">Сменить пароль</button></article>
-<article class="panel"><h2><span class="ico">📋</span>Текущие обновления</h2><p class="hint">Редактирование доступно во вкладке GitHub CMS.</p><div class="list" id="itemsList"><div class="empty">Загрузка…</div></div></article>
-<article class="panel"><h2><span class="ico">📤</span>Публикация</h2><p class="hint">Скачай JSON и размести его в <code>data/updates.json</code>.</p><div class="actions"><button class="btn success" id="downloadJson">↓ Скачать updates.json</button><button class="btn ghost" id="copyJson">Скопировать JSON</button></div></article>
-<article class="panel"><h2><span class="ico">{ }</span>Предпросмотр JSON</h2><pre class="preview" id="jsonPreview">[]</pre></article></div></section>
-<section class="view" id="view-news"><div class="grid"><article class="panel"><h2><span class="ico">📰</span>Новости сайта</h2><p class="hint">Создание и редактирование новостей через API. Поля сохраняются как переданы форме.</p><div class="formgrid"><div class="field"><label>Заголовок</label><input id="newsTitle" placeholder="Заголовок новости"></div><div class="field"><label>Изображение (URL, необязательно)</label><input id="newsImage" placeholder="https://…"></div><div class="field full"><label>Текст новости</label><textarea id="newsText" style="min-height:180px" placeholder="Текст публикации"></textarea></div></div><div class="actions"><button class="btn primary" id="newsPublish">Опубликовать новость</button><button class="btn ghost" id="newsCancelEdit">Отмена редактирования</button></div><div class="list" id="newsList" style="margin-top:18px"><div class="empty">Загрузка…</div></div></article></div></section>
-<section class="view" id="view-community"><div class="grid"><article class="panel"><h2><span class="ico">💬</span>Публикация в сообществе</h2><div class="formgrid"><div class="field"><label>Имя автора</label><input id="postAuthor" value="Администрация"></div><div class="field full"><label>Текст поста</label><textarea id="postAdminText" style="min-height:160px" placeholder="Текст поста"></textarea></div></div><div class="actions"><button class="btn primary" id="communityPublish">Опубликовать пост</button><button class="btn ghost" id="communityCancelEdit">Отмена редактирования</button></div><div class="list" id="communityList" style="margin-top:18px"><div class="empty">Загрузка…</div></div></article></div></section>
-<section class="view" id="view-telegram"><div class="grid"><article class="panel"><h2><span class="ico">✈</span>Публикация в Telegram</h2><p class="hint">Сообщение отправляется через Cloudflare Worker. Не вставляйте сюда секреты бота.</p><div class="field"><label>Текст сообщения</label><textarea id="tgMessage" style="min-height:180px" placeholder="Текст для Telegram-канала"></textarea></div><div class="actions"><button class="btn primary" id="tgSend">Отправить в канал</button></div></article></div></section>
-<section class="view" id="view-github"><div class="grid"><article class="panel"><div class="split"><h2><span class="ico">📂</span>Файлы на GitHub</h2><div class="actions" style="margin:0"><button class="btn ghost small" id="ghRefreshList">↻ Обновить</button><button class="btn success small" id="ghNewFileTop">＋ Новый файл</button></div></div><div class="list" id="ghFilesList"><div class="empty">Загрузка…</div></div></article>
-<article class="panel hidden" id="ghEditor"><div class="split"><h2><span class="ico">✏️</span>Редактор</h2><span class="tag" id="ghEditPath"></span></div><div class="editor-head"><button class="btn ghost small active" data-mode="bbcode">BB-code</button><button class="btn ghost small" data-mode="json">JSON</button><button class="btn ghost small" id="ghValidate">✓ Проверить</button><button class="btn danger small" id="ghDelete">Удалить файл</button></div><div class="field" id="editorBbcodeWrap"><label for="ghEditorBbcode">BB-code</label><textarea id="ghEditorBbcode"></textarea></div><div class="field hidden" id="editorJsonWrap"><label for="ghEditorContent">JSON</label><textarea id="ghEditorContent"></textarea></div><div class="field" style="margin-top:14px"><label for="ghCommitMsg">Сообщение коммита</label><input id="ghCommitMsg" placeholder="Update via admin"></div><div class="actions"><button class="btn primary" id="ghSave">Сохранить</button><button class="btn ghost" id="ghCancel">Отмена</button></div><pre class="preview hidden" id="ghPreview"></pre></article></div></section>
-<section class="view" id="view-sections"><div class="grid"><article class="panel"><h2><span class="ico">🧩</span>Управление разделами</h2><p class="hint">Включай или выключай блоки на сайте.</p><div class="checklist"><label><input type="checkbox" id="sec-updates"> Блок обновлений</label><label><input type="checkbox" id="sec-news"> Блок новостей</label><label><input type="checkbox" id="sec-community"> Блок сообщества</label><label><input type="checkbox" id="sec-moderatorForm"> Форма заявки модератора</label></div><button class="btn primary" id="saveSections" style="margin-top:18px">Сохранить разделы</button></article></div></section>
-<section class="view" id="view-moderators"><div class="grid"><article class="panel"><h2><span class="ico">📝</span>Заявки на пост модератора</h2><div class="list" id="modAppsList"><div class="empty">Загрузка…</div></div></article><article class="panel"><h2><span class="ico">👥</span>Посты сообщества</h2><p class="hint">Удаление оскорбительных постов.</p><div class="list" id="modList"><div class="empty">Загрузка…</div></div></article></div></section>
-<section class="view" id="view-roles"><div class="grid"><article class="panel"><h2><span class="ico">👑</span>Управление ролями</h2><p class="hint">Назначение ролей по Telegram ID. <span class="role-warning">Доступно только основателям.</span></p><div class="formgrid"><div class="field"><label for="roleTgId">Telegram ID</label><input type="number" id="roleTgId" placeholder="123456789"></div><div class="field"><label for="roleSelect">Роль</label><select id="roleSelect"><option value="admin">Админ</option><option value="founder">Основатель</option></select></div></div><button class="btn primary" id="saveRole">Сохранить роль</button><div class="list" id="rolesList" style="margin-top:16px"><div class="empty">Загрузка…</div></div></article></div></section>
-</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- GATE -->
+<div class="gate" id="gate">
+  <form class="gate-card" id="loginForm">
+    <div class="brandmark" style="margin-bottom:18px">🔐</div>
+    <h2>Вход в админ-панель</h2>
+    <p>Используй данные, выданные Telegram-ботом.</p>
+    <div class="field"><label for="loginCode">Логин-код</label><input id="loginCode" autocomplete="username" placeholder="azfw_xxxxxx" required></div>
+    <div class="field"><label for="loginPass">Пароль</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="adminCode">Админ-код</label><input id="adminCode" maxlength="4" inputmode="numeric" placeholder="0000" required></div>
+    <button class="btn primary" id="loginBtn" style="width:100%;margin-top:7px">Войти →</button>
+    <p style="margin:18px 0 0;text-align:center">Нет доступа? <a href="https://t.me/arizona_faraway26" target="_blank" rel="noopener">Напиши боту</a></p>
+  </form>
+</div>
+
+<!-- APP -->
+<div class="shell hidden" id="app">
+  <header class="topbar">
+    <div class="brandmark">⚙</div>
+    <div class="brand"><h1>Админ-панель</h1><p>Arizona Faraway — 26 · управление сайтом</p></div>
+    <div class="top-actions">
+      <span class="identity" id="identity">Загрузка…</span>
+      <span class="status" id="status">Онлайн</span>
+      <button class="btn danger small" id="logout">Выйти ↗</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav">
+    <button class="active" data-view="dashboard">📊 Обзор</button>
+    <button data-view="news">📰 Новости</button>
+    <button data-view="community">💬 Посты</button>
+    <button data-view="telegram">✈ Telegram</button>
+    <button data-view="github">🐙 GitHub CMS</button>
+    <button data-view="sections">🧩 Разделы</button>
+    <button data-view="moderators">📝 Модерация</button>
+    <button data-view="roles">👑 Роли</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="view active" id="view-dashboard">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">📊</span>Статистика сайта</h2>
+        <div class="stats">
+          <div class="stat"><strong id="statPosts">—</strong><span>Постов</span></div>
+          <div class="stat"><strong id="statApps">—</strong><span>Заявок</span></div>
+          <div class="stat"><strong id="statAdmins">—</strong><span>Админов</span></div>
+        </div>
+        <button class="btn ghost small" id="refreshStats">↻ Обновить данные</button>
+      </article>
+
+      <article class="panel half">
+        <h2><span class="ico">🛠</span>Техническое обслуживание</h2>
+        <p class="hint">Посетители увидят заглушку, администраторы смогут продолжить работу.</p>
+        <div class="actions">
+          <button class="btn danger" id="toggleMaint">Включить тех.режим</button>
+          <button class="btn success hidden" id="toggleMaintOff">Выключить тех.режим</button>
+        </div>
+      </article>
+
+      <article class="panel half">
+        <h2><span class="ico">🔑</span>Смена пароля</h2>
+        <p class="hint">После смены пароля старые сессии будут сброшены.</p>
+        <div class="field"><label for="newPass">Новый пароль</label><input type="password" id="newPass" placeholder="Минимум 4 символа"></div>
+        <button class="btn primary" id="changePassBtn" style="margin-top:12px">Сменить пароль</button>
+      </article>
+
+      <article class="panel">
+        <h2><span class="ico">📋</span>Текущие обновления</h2>
+        <p class="hint">Редактирование доступно во вкладке GitHub CMS.</p>
+        <div class="list" id="itemsList"><div class="empty">Загрузка…</div></div>
+      </article>
+      
+      <article class="panel">
+        <h2><span class="ico">{ }</span>Предпросмотр JSON</h2>
+        <pre class="preview" id="jsonPreview">[]</pre>
+      </article>
+    </div>
+  </section>
+
+  <!-- NEWS -->
+  <section class="view" id="view-news">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">📰</span>Новости сайта</h2>
+        <div class="formgrid">
+          <div class="field"><label>Заголовок</label><input id="newsTitle" placeholder="Заголовок новости"></div>
+          <div class="field"><label>Изображение (URL)</label><input id="newsImage" placeholder="https://…"></div>
+          <div class="field full"><label>Текст новости</label><textarea id="newsText" style="min-height:180px" placeholder="Текст публикации"></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="newsPublish">Опубликовать новость</button>
+          <button class="btn ghost" id="newsCancelEdit">Отмена</button>
+        </div>
+        <div class="list" id="newsList" style="margin-top:18px"><div class="empty">Загрузка…</div></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- COMMUNITY -->
+  <section class="view" id="view-community">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">💬</span>Публикация в сообществе</h2>
+        <div class="formgrid">
+          <div class="field"><label>Имя автора</label><input id="postAuthor" value="Администрация"></div>
+          <div class="field full"><label>Текст поста</label><textarea id="postAdminText" style="min-height:160px" placeholder="Текст поста"></textarea></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="communityPublish">Опубликовать пост</button>
+          <button class="btn ghost" id="communityCancelEdit">Отмена</button>
+        </div>
+        <div class="list" id="communityList" style="margin-top:18px"><div class="empty">Загрузка…</div></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TELEGRAM -->
+  <section class="view" id="view-telegram">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">✈</span>Публикация в Telegram</h2>
+        <p class="hint">Сообщение отправляется через Cloudflare Worker.</p>
+        <div class="field"><label>Текст сообщения</label><textarea id="tgMessage" style="min-height:180px" placeholder="Текст для Telegram-канала"></textarea></div>
+        <div class="actions"><button class="btn primary" id="tgSend">Отправить в канал</button></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- GITHUB CMS -->
+  <section class="view" id="view-github">
+    <div class="grid">
+      <!-- Проводник -->
+      <article class="panel" id="ghExplorerPanel">
+        <div class="split">
+          <h2><span class="ico">📂</span>Проводник GitHub</h2>
+          <div class="actions" style="margin:0">
+            <button class="btn ghost small" id="ghRefreshList">↻ Обновить</button>
+            <button class="btn success small" id="ghNewFileTop">＋ Создать файл</button>
+          </div>
+        </div>
+        
+        <!-- Хлебные крошки -->
+        <div class="breadcrumbs" id="ghBreadcrumbs">Корень репозитория /</div>
+        
+        <div class="list" id="ghFilesList"><div class="empty">Загрузка…</div></div>
+      </article>
+
+      <!-- Редактор -->
+      <article class="panel hidden" id="ghEditor">
+        <div class="split">
+          <h2><span class="ico">✏️</span>Редактор <span class="tag" id="ghEditPath" style="margin-left:8px"></span></h2>
+          <button class="btn ghost small" id="ghCloseEditor">✕ Закрыть</button>
+        </div>
+        
+        <div class="editor-head">
+          <button class="btn ghost small active" data-mode="code">Код / Текст</button>
+          <button class="btn ghost small" data-mode="bbcode" id="btnModeBbcode">BB-code (JSON)</button>
+          <button class="btn ghost small" id="ghValidate" style="margin-left:auto">✓ Проверить</button>
+          <button class="btn danger small" id="ghDelete">🗑 Удалить</button>
+        </div>
+
+        <div class="field" id="editorCodeWrap">
+          <label for="ghEditorContent">Содержимое файла</label>
+          <textarea id="ghEditorContent" style="font-size:13px;line-height:1.5"></textarea>
+        </div>
+
+        <div class="field hidden" id="editorBbcodeWrap">
+          <label for="ghEditorBbcode">BB-code (для обновлений)</label>
+          <textarea id="ghEditorBbcode"></textarea>
+        </div>
+
+        <div class="field" style="margin-top:14px">
+          <label for="ghCommitMsg">Сообщение коммита</label>
+          <input id="ghCommitMsg" placeholder="Update via admin">
+        </div>
+        
+        <div class="actions">
+          <button class="btn primary" id="ghSave">💾 Сохранить в GitHub</button>
+        </div>
+        <pre class="preview hidden" id="ghPreview" style="margin-top:14px"></pre>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTIONS -->
+  <section class="view" id="view-sections">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">🧩</span>Управление разделами</h2>
+        <p class="hint">Включай или выключай блоки на сайте.</p>
+        <div class="checklist">
+          <label><input type="checkbox" id="sec-updates"> Блок обновлений</label>
+          <label><input type="checkbox" id="sec-news"> Блок новостей</label>
+          <label><input type="checkbox" id="sec-community"> Блок сообщества</label>
+          <label><input type="checkbox" id="sec-moderatorForm"> Форма заявки модератора</label>
+        </div>
+        <button class="btn primary" id="saveSections" style="margin-top:18px">Сохранить разделы</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- MODERATORS -->
+  <section class="view" id="view-moderators">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">📝</span>Заявки на пост модератора</h2>
+        <div class="list" id="modAppsList"><div class="empty">Загрузка…</div></div>
+      </article>
+      <article class="panel">
+        <h2><span class="ico">👥</span>Посты сообщества</h2>
+        <p class="hint">Удаление оскорбительных постов.</p>
+        <div class="list" id="modList"><div class="empty">Загрузка…</div></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ROLES -->
+  <section class="view" id="view-roles">
+    <div class="grid">
+      <article class="panel">
+        <h2><span class="ico">👑</span>Управление ролями</h2>
+        <p class="hint">Назначение ролей по Telegram ID. <span class="role-warning">Доступно только основателям.</span></p>
+        <div class="formgrid">
+          <div class="field"><label for="roleTgId">Telegram ID</label><input type="number" id="roleTgId" placeholder="123456789"></div>
+          <div class="field"><label for="roleSelect">Роль</label><select id="roleSelect"><option value="admin">Админ</option><option value="founder">Основатель</option></select></div>
+        </div>
+        <button class="btn primary" id="saveRole">Сохранить роль</button>
+        <div class="list" id="rolesList" style="margin-top:16px"><div class="empty">Загрузка…</div></div>
+      </article>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 'use strict';
-const API_BASE='https://azfw26-api.eduardusmaker.workers.dev', STORAGE_KEY='azfw26_admin_token';
-let adminToken=localStorage.getItem(STORAGE_KEY)||'',items=[],maintOn=false,currentRole=null,currentGhPath=null,currentGhSha=null,editorMode='json',toastTimer;
-const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(msg,error=false){const el=$('toast');el.textContent=msg;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3500)}
-function showGate(){$('gate').classList.remove('hidden');$('app').classList.add('hidden')}
-function showApp(){$('gate').classList.add('hidden');$('app').classList.remove('hidden')}
-function setIdentity(username,role){const labels={founder:'👑 ОСНОВАТЕЛЬ',admin:'🛡 АДМИН',helper:'🛠 ХЕЛПЕР'};$('identity').textContent=(labels[role]||String(role||'').toUpperCase())+' · '+(username||'')}
-async function api(path,opts={}){const headers={'Content-Type':'application/json',...(opts.headers||{})};if(adminToken)headers.Authorization='Bearer '+adminToken;const r=await fetch(API_BASE+path,{...opts,headers});if(r.status===401){adminToken='';localStorage.removeItem(STORAGE_KEY);showGate();throw Error('Сессия истекла. Войдите заново.')}const raw=await r.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{data={raw}}if(!r.ok){if(r.status===403)toast('Недостаточно прав',true);throw Object.assign(Error(data.error||'HTTP '+r.status),{status:r.status,data})}return data}
-function setLoading(btn,on,label){btn.disabled=on;if(on){btn.dataset.label=btn.textContent;btn.textContent=label||'Загрузка…'}else{btn.textContent=btn.dataset.label||btn.textContent;delete btn.dataset.label}}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('loginBtn'),login_code=$('loginCode').value.trim(),password=$('loginPass').value,admin_code=$('adminCode').value.trim();if(!login_code||!password||!admin_code)return toast('Заполните все поля',true);setLoading(btn,true);try{const r=await fetch(API_BASE+'/api/auth/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({login_code,password,admin_code})});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка входа');adminToken=d.token;localStorage.setItem(STORAGE_KEY,adminToken);currentRole=d.role;setIdentity(d.username,d.role);showApp();await loadAll();toast('Добро пожаловать!')}catch(err){toast(err.message,true)}finally{setLoading(btn,false)}});
-async function logout(){try{await api('/api/auth/logout',{method:'POST'})}catch{}adminToken='';localStorage.removeItem(STORAGE_KEY);showGate();toast('Вы вышли из системы')}$('logout').addEventListener('click',logout);
-(async()=>{if(!adminToken)return showGate();try{const me=await api('/api/admin/me');currentRole=me.role;setIdentity(me.username,me.role);showApp();await loadAll()}catch{showGate()}})();
-async function loadAll(){await Promise.allSettled([loadStats(),loadItems(),loadMaint(),loadModeration(),loadGhFiles(),loadConfig(),loadModApps(),loadRoles(),loadNews(),loadCommunity()])}
-async function loadStats(){try{const d=await api('/api/admin/stats');$('statPosts').textContent=d.posts??0;$('statApps').textContent=d.apps??0;$('statAdmins').textContent=d.admins??0}catch(e){toast('Не удалось загрузить статистику: '+e.message,true)}}$('refreshStats').addEventListener('click',loadStats);
-async function loadItems(){const el=$('itemsList');try{const d=await api('/api/admin/updates');items=d.items||[];el.innerHTML=items.length?items.map(it=>`<div class="item"><span class="tag">${esc(it.id)}</span><span class="item-title">${esc(it.title)}</span></div>`).join(''):'<div class="empty">Пока пусто.</div>';$('jsonPreview').textContent=JSON.stringify(items,null,2)}catch(e){el.innerHTML='<div class="empty">Ошибка загрузки обновлений</div>';toast(e.message,true)}}
-async function loadMaint(){try{const d=await api('/api/admin/site');maintOn=!!(d.maintenance===true||d.maintenance?.enabled);updateMaintButtons()}catch{}}
-function updateMaintButtons(){$('toggleMaint').classList.toggle('hidden',maintOn);$('toggleMaintOff').classList.toggle('hidden',!maintOn)}
-$('toggleMaint').addEventListener('click',async()=>{try{await api('/api/admin/site',{method:'POST',body:JSON.stringify({maintenance:{enabled:true,started_at:new Date().toISOString()}})});maintOn=true;updateMaintButtons();toast('Тех.режим включён')}catch(e){toast(e.message,true)}});
-$('toggleMaintOff').addEventListener('click',async()=>{try{await api('/api/admin/site',{method:'POST',body:JSON.stringify({maintenance:{enabled:false}})});maintOn=false;updateMaintButtons();toast('Тех.режим выключен')}catch(e){toast(e.message,true)}});
-$('changePassBtn').addEventListener('click',async()=>{const password=$('newPass').value.trim();if(password.length<4)return toast('Пароль слишком короткий',true);try{await api('/api/admin/change-pass',{method:'POST',body:JSON.stringify({password})});$('newPass').value='';toast('Пароль изменён. Выполняется выход…');setTimeout(logout,1500)}catch(e){toast(e.message,true)}});
-async function loadModeration(){const el=$('modList');try{const d=await api('/api/admin/posts'),posts=d.posts||[];el.innerHTML=posts.length?posts.map(p=>`<div class="item"><span class="tag">#${esc(p.id)}</span><span class="item-title">@${esc(p.username)}: ${esc((p.text||'').slice(0,120))}</span><div class="item-actions"><button class="btn danger small" data-del-post="${esc(p.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Постов пока нет.</div>'}catch(e){el.innerHTML=`<div class="empty">Ошибка: ${esc(e.message)}</div>`}}
-$('modList').addEventListener('click',async e=>{const b=e.target.closest('[data-del-post]');if(!b||!confirm('Удалить этот пост?'))return;try{await api('/api/admin/posts/'+encodeURIComponent(b.dataset.delPost),{method:'DELETE'});await Promise.all([loadModeration(),loadStats()]);toast('Пост удалён')}catch(err){toast(err.message,true)}});
-async function loadGhFiles(){const el=$('ghFilesList');try{const d=await api('/api/admin/github/list?path=data/updates'),files=d.files||[];el.innerHTML=files.length?files.map(f=>`<div class="item"><span class="tag">${esc(f.name)}</span><span class="item-title">${esc(f.size)} байт</span><div class="item-actions"><button class="btn ghost small" data-gh-file="${esc(f.path)}">Редактировать</button></div></div>`).join(''):'<div class="empty">Файлов нет.</div>'}catch(e){el.innerHTML=`<div class="empty">Ошибка загрузки: ${esc(e.message)}</div>`}}
-$('ghFilesList').addEventListener('click',e=>{const b=e.target.closest('[data-gh-file]');if(b)openGhFile(b.dataset.ghFile)});$('ghRefreshList').addEventListener('click',loadGhFiles);
-async function openGhFile(path){try{const d=await api('/api/admin/github/file?path='+encodeURIComponent(path));currentGhPath=path;currentGhSha=d.sha;$('ghEditPath').textContent=path;$('ghEditorContent').value=d.content||'';$('ghEditorBbcode').value='';$('ghCommitMsg').value='Update '+path;$('ghEditor').classList.remove('hidden');setEditorMode('json');$('ghEditor').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){toast(e.message,true)}}
-function parseAttrs(s){const o={},re=/(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/g;let m;while((m=re.exec(s)))o[m[1]]=m[2]??m[3]??m[4];return o}
-function bbcodeToJson(bb){const um=bb.match(/\[update\s+([^\]]+)\]([\s\S]*?)\[\/update\]/);if(!um)throw Error('Не найден [update ...]');const a=parseAttrs(um[1]),body=um[2],sm=body.match(/\[summary\]([\s\S]*?)\[\/summary\]/),items=[],re=/\[item\s+([^\]]+)\]([\s\S]*?)\[\/item\]/g;let m;while((m=re.exec(body))){const ia=parseAttrs(m[1]),ib=m[2],dm=ib.match(/\[desc\]([\s\S]*?)\[\/desc\]/),diffs=[],dr=/\[diff\s+([^\]]+)\]/g;let x;while((x=dr.exec(ib)))diffs.push(parseAttrs(x[1]));items.push({id:ia.id||'',title:ia.title||'',type:ia.type||'change',category:ia.category||'other',desc:dm?dm[1].trim():'',diffs})}return{id:a.id||'',date:a.date||'',title:a.title||'',summary:sm?sm[1].trim():'',items}}
-function jsonToBbcode(j){let out=`[update id="${j.id||''}" date="${j.date||''}" title="${j.title||''}"]\n`;if(j.summary)out+=`[summary]${j.summary}[/summary]\n\n`;for(const it of j.items||[]){out+=`[item id="${it.id||''}" title="${it.title||''}" type="${it.type||'change'}" category="${it.category||'other'}"]\n`;if(it.desc)out+=`[desc]${it.desc}[/desc]\n`;for(const d of it.diffs||[])out+=`[diff field="${d.field||''}" old="${d.old||''}" new="${d.new||''}"]\n`;out+='[/item]\n\n'}return out+'[/update]'}
-function setEditorMode(mode){editorMode=mode;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));$('editorBbcodeWrap').classList.toggle('hidden',mode!=='bbcode');$('editorJsonWrap').classList.toggle('hidden',mode!=='json')}
-document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{try{if(editorMode==='json'&&b.dataset.mode==='bbcode')$('ghEditorBbcode').value=jsonToBbcode(JSON.parse($('ghEditorContent').value));else if(editorMode==='bbcode'&&b.dataset.mode==='json')$('ghEditorContent').value=JSON.stringify(bbcodeToJson($('ghEditorBbcode').value),null,2);setEditorMode(b.dataset.mode)}catch(e){toast('Не удалось преобразовать: '+e.message,true)}}));
-$('ghValidate').addEventListener('click',()=>{try{const val=editorMode==='bbcode'?bbcodeToJson($('ghEditorBbcode').value):JSON.parse($('ghEditorContent').value);$('ghPreview').textContent=JSON.stringify(val,null,2);$('ghPreview').classList.remove('hidden');toast('Проверка пройдена')}catch(e){toast('Ошибка проверки: '+e.message,true)}});
-$('ghSave').addEventListener('click',async()=>{if(!currentGhPath)return;try{let content=$('ghEditorContent').value;if(editorMode==='bbcode')content=JSON.stringify(bbcodeToJson($('ghEditorBbcode').value),null,2);else JSON.parse(content);await api('/api/admin/github/file',{method:'POST',body:JSON.stringify({path:currentGhPath,content,message:$('ghCommitMsg').value||'Update via admin',sha:currentGhSha})});toast('Сохранено в GitHub');await loadGhFiles()}catch(e){toast(e.message,true)}});
-$('ghCancel').addEventListener('click',()=>{currentGhPath=null;currentGhSha=null;$('ghEditor').classList.add('hidden')});$('ghDelete').addEventListener('click',async()=>{if(!currentGhPath)return;if(!confirm('Удалить файл '+currentGhPath+'?'))return;try{await api('/api/admin/github/file',{method:'DELETE',body:JSON.stringify({path:currentGhPath,sha:currentGhSha,message:'Delete '+currentGhPath})});toast('Файл удалён');$('ghEditor').classList.add('hidden');currentGhPath=null;await loadGhFiles()}catch(e){toast(e.message,true)}});
-function newGhFile(){const name=prompt('Имя нового файла (например, 2026-10-28.json):');if(!name)return;if(!/^[\w.-]+\.json$/i.test(name))return toast('Укажи корректное имя .json файла',true);currentGhPath='data/updates/'+name;currentGhSha=null;$('ghEditPath').textContent=currentGhPath;$('ghEditorContent').value=JSON.stringify({id:name.replace(/\.json$/i,''),date:name.replace(/\.json$/i,''),title:'Обновление',summary:'',items:[]},null,2);$('ghEditorBbcode').value='';$('ghCommitMsg').value='Create '+name;$('ghEditor').classList.remove('hidden');setEditorMode('json')}$('ghNewFileTop').addEventListener('click',newGhFile);
-async function loadConfig(){try{const d=await api('/api/admin/config'),s=d.sections||{};$('sec-updates').checked=s.updates!==false;$('sec-news').checked=s.news!==false;$('sec-community').checked=s.community!==false;$('sec-moderatorForm').checked=s.moderatorForm===true}catch{}}
-$('saveSections').addEventListener('click',async()=>{const sections={updates:$('sec-updates').checked,news:$('sec-news').checked,community:$('sec-community').checked,moderatorForm:$('sec-moderatorForm').checked};try{await api('/api/admin/config',{method:'POST',body:JSON.stringify({sections})});toast('Разделы сохранены')}catch(e){toast(e.message,true)}});
-async function loadModApps(){const el=$('modAppsList');try{const d=await api('/api/admin/moderator/applications'),apps=d.apps||[];el.innerHTML=apps.length?apps.map(a=>`<div class="item"><span class="tag">${esc(a.nickname)}</span><span class="item-title">${esc(a.tg)} · ${a.created_at?esc(new Date(a.created_at).toLocaleString('ru-RU')):''}</span><div class="item-actions"><button class="btn danger small" data-del-app="${esc(a.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Заявок нет.</div>'}catch(e){el.innerHTML=`<div class="empty">Ошибка: ${esc(e.message)}</div>`}}
-$('modAppsList').addEventListener('click',async e=>{const b=e.target.closest('[data-del-app]');if(!b||!confirm('Удалить заявку?'))return;try{await api('/api/admin/moderator/applications/'+encodeURIComponent(b.dataset.delApp),{method:'DELETE'});await Promise.all([loadModApps(),loadStats()]);toast('Заявка удалена')}catch(err){toast(err.message,true)}});
-async function loadRoles(){const el=$('rolesList');try{const d=await api('/api/admin/roles'),roles=d.roles||[];el.innerHTML=roles.length?roles.map(r=>`<div class="item"><span class="tag">${esc(r.tg_id)}</span><span class="item-title">${esc(r.role)}</span></div>`).join(''):'<div class="empty">Ролей нет.</div>'}catch(e){el.innerHTML='<div class="empty">Недостаточно прав для просмотра ролей.</div>'}}
-$('saveRole').addEventListener('click',async()=>{const tg_id=$('roleTgId').value.trim(),role=$('roleSelect').value;if(!/^\d+$/.test(tg_id))return toast('Введите корректный Telegram ID',true);try{await api('/api/admin/roles',{method:'POST',body:JSON.stringify({tg_id:Number(tg_id),role})});toast('Роль сохранена');await loadRoles()}catch(e){toast(e.message,true)}});
-function updatesPayload(withSource=true){return{meta:{version:'1',updated:new Date().toISOString(),...(withSource?{source:'https://t.me/arizona_faraway26'}:{})},items}}
-$('downloadJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(updatesPayload(true),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='updates.json';a.click();URL.revokeObjectURL(url);toast('Скачано: data/updates.json')});$('copyJson').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(updatesPayload(false),null,2));toast('JSON скопирован')}catch{toast('Не удалось скопировать',true)}});
 
-let editingNewsId=null,editingPostId=null;
-async function loadNews(){const el=$('newsList');try{const d=await api('/api/admin/news'),news=d.news||[];el.innerHTML=news.length?news.map(n=>`<div class="item"><span class="tag">${esc(n.id)}</span><span class="item-title"><b>${esc(n.title||'Без заголовка')}</b><br>${esc((n.text||n.content||'').slice(0,140))}</span><div class="item-actions"><button class="btn ghost small" data-edit-news="${esc(n.id)}">Редактировать</button><button class="btn danger small" data-delete-news="${esc(n.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Новостей пока нет.</div>'}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-$('newsList').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit-news]'),del=e.target.closest('[data-delete-news]');if(edit){try{const d=await api('/api/admin/news');const n=(d.news||[]).find(x=>String(x.id)===edit.dataset.editNews);if(!n)return toast('Новость не найдена',true);editingNewsId=n.id;$('newsTitle').value=n.title||'';$('newsText').value=n.text||n.content||'';$('newsImage').value=n.image||n.image_url||'';$('newsPublish').textContent='Сохранить изменения'}catch(err){toast(err.message,true)}}if(del&&confirm('Удалить новость?')){try{await api('/api/admin/news/'+encodeURIComponent(del.dataset.deleteNews),{method:'DELETE'});await loadNews();toast('Новость удалена')}catch(err){toast(err.message,true)}}});
-$('newsPublish').addEventListener('click',async()=>{const title=$('newsTitle').value.trim(),text=$('newsText').value.trim();if(!title||!text)return toast('Заполните заголовок и текст',true);const body={title,text,image:$('newsImage').value.trim()};try{await api(editingNewsId?'/api/admin/news/'+encodeURIComponent(editingNewsId):'/api/admin/news',{method:editingNewsId?'PUT':'POST',body:JSON.stringify(body)});resetNews();await loadNews();toast(editingNewsId?'Изменения сохранены':'Новость опубликована')}catch(e){toast(e.message,true)}});
-function resetNews(){editingNewsId=null;$('newsTitle').value='';$('newsText').value='';$('newsImage').value='';$('newsPublish').textContent='Опубликовать новость'}$('newsCancelEdit').addEventListener('click',resetNews);
-async function loadCommunity(){const el=$('communityList');try{const d=await api('/api/admin/posts'),posts=d.posts||[];el.innerHTML=posts.length?posts.map(p=>`<div class="item"><span class="tag">#${esc(p.id)}</span><span class="item-title"><b>${esc(p.name||p.username||'Автор')}</b><br>${esc((p.text||'').slice(0,160))}</span><div class="item-actions"><button class="btn ghost small" data-edit-post="${esc(p.id)}">Редактировать</button><button class="btn danger small" data-delete-community="${esc(p.id)}">Удалить</button></div></div>`).join(''):'<div class="empty">Постов пока нет.</div>'}catch(e){el.innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
-$('communityList').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit-post]'),del=e.target.closest('[data-delete-community]');if(edit){try{const d=await api('/api/admin/posts');const p=(d.posts||[]).find(x=>String(x.id)===edit.dataset.editPost);if(!p)return toast('Пост не найден',true);editingPostId=p.id;$('postAdminText').value=p.text||'';$('postAuthor').value=p.name||'Администрация';$('communityPublish').textContent='Сохранить изменения'}catch(err){toast(err.message,true)}}if(del&&confirm('Удалить пост?')){try{await api('/api/admin/posts/'+encodeURIComponent(del.dataset.deleteCommunity),{method:'DELETE'});await loadCommunity();toast('Пост удалён')}catch(err){toast(err.message,true)}}});
-$('communityPublish').addEventListener('click',async()=>{const text=$('postAdminText').value.trim();if(text.length<2)return toast('Введите текст поста',true);const body=editingPostId?{text}:{text,author_name:$('postAuthor').value.trim()||'Администрация'};try{await api(editingPostId?'/api/admin/posts/'+encodeURIComponent(editingPostId):'/api/admin/posts',{method:editingPostId?'PUT':'POST',body:JSON.stringify(body)});resetCommunity();await Promise.all([loadCommunity(),loadStats()]);toast(editingPostId?'Пост изменён':'Пост опубликован')}catch(e){toast(e.message,true)}});
-function resetCommunity(){editingPostId=null;$('postAdminText').value='';$('postAuthor').value='Администрация';$('communityPublish').textContent='Опубликовать пост'}$('communityCancelEdit').addEventListener('click',resetCommunity);
-$('tgSend').addEventListener('click',async()=>{const message=$('tgMessage').value.trim();if(!message)return toast('Введите сообщение',true);if(!confirm('Отправить сообщение в Telegram-канал?'))return;try{await api('/api/admin/bot/send',{method:'POST',body:JSON.stringify({message})});$('tgMessage').value='';toast('Telegram подтвердил отправку')}catch(e){toast(e.message,true)}});
+/* ================= КОНФИГ ================= */
+const API_BASE = 'https://azfw26-api.eduardusmaker.workers.dev';
+const STORAGE_KEY = 'azfw26_admin_token';
 
-$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+b.dataset.view))});
-</script></body></html>
+let adminToken = localStorage.getItem(STORAGE_KEY) || '';
+let items = [], maintOn = false, currentRole = null;
+let currentGhPath = null, currentGhSha = null, currentGhDir = ''; // Для проводника
+let editorMode = 'code', toastTimer;
+let editingNewsId = null, editingPostId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= УТИЛИТЫ ================= */
+function toast(msg, error = false) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.toggle('error', error);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+function showGate() { $('gate').classList.remove('hidden'); $('app').classList.add('hidden'); }
+function showApp() { $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); }
+function setIdentity(username, role) {
+  const labels = { founder: '👑 ОСНОВАТЕЛЬ', admin: '🛡 АДМИН', helper: '🛠 ХЕЛПЕР' };
+  $('identity').textContent = (labels[role] || String(role || '').toUpperCase()) + ' · ' + (username || '');
+}
+function setLoading(btn, on, label) {
+  btn.disabled = on;
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Загрузка…'; }
+  else { btn.textContent = btn.dataset.label || btn.textContent; delete btn.dataset.label; }
+}
+
+/* ================= API ================= */
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (adminToken) headers.Authorization = 'Bearer ' + adminToken;
+  const r = await fetch(API_BASE + path, { ...opts, headers });
+  if (r.status === 401) {
+    adminToken = ''; localStorage.removeItem(STORAGE_KEY); showGate();
+    throw Error('Сессия истекла. Войдите заново.');
+  }
+  const raw = await r.text();
+  let data = {};
+  try { data = raw ? JSON.parse(raw) : {}; } catch { data = { raw }; }
+  if (!r.ok) {
+    if (r.status === 403) toast('Недостаточно прав', true);
+    throw Object.assign(Error(data.error || 'HTTP ' + r.status), { status: r.status, data });
+  }
+  return data;
+}
+
+/* ================= АВТОРИЗАЦИЯ ================= */
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = $('loginBtn');
+  const login_code = $('loginCode').value.trim();
+  const password = $('loginPass').value;
+  const admin_code = $('adminCode').value.trim();
+  if (!login_code || !password || !admin_code) return toast('Заполните все поля', true);
+  
+  setLoading(btn, true);
+  try {
+    const r = await fetch(API_BASE + '/api/auth/admin-login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login_code, password, admin_code })
+    });
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || 'Ошибка входа');
+    
+    adminToken = d.token;
+    localStorage.setItem(STORAGE_KEY, adminToken);
+    currentRole = d.role;
+    setIdentity(d.username, d.role);
+    showApp();
+    await loadAll();
+    toast('Добро пожаловать!');
+  } catch (err) { toast(err.message, true); }
+  finally { setLoading(btn, false); }
+});
+
+async function logout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  adminToken = '';
+  localStorage.removeItem(STORAGE_KEY);
+  showGate();
+  toast('Вы вышли из системы');
+}
+$('logout').addEventListener('click', logout);
+
+(async () => {
+  if (!adminToken) return showGate();
+  try {
+    const me = await api('/api/admin/me');
+    currentRole = me.role;
+    setIdentity(me.username, me.role);
+    showApp();
+    await loadAll();
+  } catch { showGate(); }
+})();
+
+/* ================= ЗАГРУЗКА ВСЕГО ================= */
+async function loadAll() {
+  await Promise.allSettled([
+    loadStats(), loadItems(), loadMaint(), loadModeration(),
+    loadGhFiles(), loadConfig(), loadModApps(), loadRoles(),
+    loadNews(), loadCommunity()
+  ]);
+}
+
+/* ================= ОБЗОР ================= */
+async function loadStats() {
+  try {
+    const d = await api('/api/admin/stats');
+    $('statPosts').textContent = d.posts ?? 0;
+    $('statApps').textContent = d.apps ?? 0;
+    $('statAdmins').textContent = d.admins ?? 0;
+  } catch (e) { toast('Ошибка статистики: ' + e.message, true); }
+}
+$('refreshStats').addEventListener('click', loadStats);
+
+async function loadItems() {
+  const el = $('itemsList');
+  try {
+    const d = await api('/api/admin/updates');
+    items = d.items || d.updates || [];
+    el.innerHTML = items.length
+      ? items.map(it => `<div class="item"><span class="tag">${esc(it.id)}</span><span class="item-title">${esc(it.title)}</span></div>`).join('')
+      : '<div class="empty">Пока пусто.</div>';
+    $('jsonPreview').textContent = JSON.stringify(items, null, 2);
+  } catch (e) {
+    el.innerHTML = '<div class="empty">Ошибка загрузки обновлений</div>';
+  }
+}
+
+async function loadMaint() {
+  try {
+    const d = await api('/api/admin/site');
+    maintOn = !!(d.maintenance === true || d.maintenance?.enabled);
+    $('toggleMaint').classList.toggle('hidden', maintOn);
+    $('toggleMaintOff').classList.toggle('hidden', !maintOn);
+  } catch {}
+}
+$('toggleMaint').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/site', { method: 'POST', body: JSON.stringify({ maintenance: { enabled: true, started_at: new Date().toISOString() } }) });
+    maintOn = true; loadMaint(); toast('Тех.режим включён');
+  } catch (e) { toast(e.message, true); }
+});
+$('toggleMaintOff').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/site', { method: 'POST', body: JSON.stringify({ maintenance: { enabled: false } }) });
+    maintOn = false; loadMaint(); toast('Тех.режим выключен');
+  } catch (e) { toast(e.message, true); }
+});
+
+$('changePassBtn').addEventListener('click', async () => {
+  const password = $('newPass').value.trim();
+  if (password.length < 4) return toast('Пароль слишком короткий', true);
+  try {
+    await api('/api/admin/change-pass', { method: 'POST', body: JSON.stringify({ password }) });
+    $('newPass').value = '';
+    toast('Пароль изменён. Выход…');
+    setTimeout(logout, 1500);
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ================= НОВОСТИ ================= */
+async function loadNews() {
+  const el = $('newsList');
+  try {
+    const d = await api('/api/admin/news');
+    const news = d.news || [];
+    el.innerHTML = news.length
+      ? news.map(n => `
+          <div class="item">
+            <span class="tag">${esc(n.id)}</span>
+            <span class="item-title"><b>${esc(n.title || 'Без заголовка')}</b><br>${esc((n.text || n.content || '').slice(0, 140))}</span>
+            <div class="item-actions">
+              <button class="btn ghost small" data-edit-news="${esc(n.id)}">Редактировать</button>
+              <button class="btn danger small" data-delete-news="${esc(n.id)}">Удалить</button>
+            </div>
+          </div>`).join('')
+      : '<div class="empty">Новостей пока нет.</div>';
+  } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+$('newsList').addEventListener('click', async e => {
+  const edit = e.target.closest('[data-edit-news]');
+  const del = e.target.closest('[data-delete-news]');
+  if (edit) {
+    try {
+      const d = await api('/api/admin/news');
+      const n = (d.news || []).find(x => String(x.id) === edit.dataset.editNews);
+      if (!n) return toast('Новость не найдена', true);
+      editingNewsId = n.id;
+      $('newsTitle').value = n.title || '';
+      $('newsText').value = n.text || n.content || '';
+      $('newsImage').value = n.image || n.image_url || '';
+      $('newsPublish').textContent = 'Сохранить изменения';
+    } catch (err) { toast(err.message, true); }
+  }
+  if (del && confirm('Удалить новость?')) {
+    try {
+      await api('/api/admin/news/' + encodeURIComponent(del.dataset.deleteNews), { method: 'DELETE' });
+      await loadNews();
+      toast('Новость удалена');
+    } catch (err) { toast(err.message, true); }
+  }
+});
+
+$('newsPublish').addEventListener('click', async () => {
+  const title = $('newsTitle').value.trim();
+  const text = $('newsText').value.trim();
+  if (!title || !text) return toast('Заполните заголовок и текст', true);
+  const body = { title, text, image: $('newsImage').value.trim() };
+  try {
+    await api(editingNewsId ? '/api/admin/news/' + encodeURIComponent(editingNewsId) : '/api/admin/news', {
+      method: editingNewsId ? 'PUT' : 'POST', body: JSON.stringify(body)
+    });
+    resetNews(); await loadNews();
+    toast(editingNewsId ? 'Изменения сохранены' : 'Новость опубликована');
+  } catch (e) { toast(e.message, true); }
+});
+
+function resetNews() {
+  editingNewsId = null;
+  $('newsTitle').value = ''; $('newsText').value = ''; $('newsImage').value = '';
+  $('newsPublish').textContent = 'Опубликовать новость';
+}
+$('newsCancelEdit').addEventListener('click', resetNews);
+
+/* ================= ПОСТЫ СООБЩЕСТВА ================= */
+async function loadCommunity() {
+  const el = $('communityList');
+  try {
+    const d = await api('/api/admin/posts');
+    const posts = d.posts || [];
+    el.innerHTML = posts.length
+      ? posts.map(p => `
+          <div class="item">
+            <span class="tag">#${esc(p.id)}</span>
+            <span class="item-title"><b>${esc(p.name || p.username || 'Автор')}</b><br>${esc((p.text || '').slice(0, 160))}</span>
+            <div class="item-actions">
+              <button class="btn ghost small" data-edit-post="${esc(p.id)}">Редактировать</button>
+              <button class="btn danger small" data-delete-community="${esc(p.id)}">Удалить</button>
+            </div>
+          </div>`).join('')
+      : '<div class="empty">Постов пока нет.</div>';
+  } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+$('communityList').addEventListener('click', async e => {
+  const edit = e.target.closest('[data-edit-post]');
+  const del = e.target.closest('[data-delete-community]');
+  if (edit) {
+    try {
+      const d = await api('/api/admin/posts');
+      const p = (d.posts || []).find(x => String(x.id) === edit.dataset.editPost);
+      if (!p) return toast('Пост не найден', true);
+      editingPostId = p.id;
+      $('postAdminText').value = p.text || '';
+      $('postAuthor').value = p.name || 'Администрация';
+      $('communityPublish').textContent = 'Сохранить изменения';
+    } catch (err) { toast(err.message, true); }
+  }
+  if (del && confirm('Удалить пост?')) {
+    try {
+      await api('/api/admin/posts/' + encodeURIComponent(del.dataset.deleteCommunity), { method: 'DELETE' });
+      await loadCommunity();
+      toast('Пост удалён');
+    } catch (err) { toast(err.message, true); }
+  }
+});
+
+$('communityPublish').addEventListener('click', async () => {
+  const text = $('postAdminText').value.trim();
+  if (text.length < 2) return toast('Введите текст поста', true);
+  const body = editingPostId ? { text } : { text, author_name: $('postAuthor').value.trim() || 'Администрация' };
+  try {
+    await api(editingPostId ? '/api/admin/posts/' + encodeURIComponent(editingPostId) : '/api/admin/posts', {
+      method: editingPostId ? 'PUT' : 'POST', body: JSON.stringify(body)
+    });
+    resetCommunity(); await Promise.all([loadCommunity(), loadStats()]);
+    toast(editingPostId ? 'Пост изменён' : 'Пост опубликован');
+  } catch (e) { toast(e.message, true); }
+});
+
+function resetCommunity() {
+  editingPostId = null;
+  $('postAdminText').value = ''; $('postAuthor').value = 'Администрация';
+  $('communityPublish').textContent = 'Опубликовать пост';
+}
+$('communityCancelEdit').addEventListener('click', resetCommunity);
+
+/* ================= МОДЕРАЦИЯ ================= */
+async function loadModeration() {
+  const el = $('modList');
+  try {
+    const d = await api('/api/admin/posts');
+    const posts = d.posts || [];
+    el.innerHTML = posts.length
+      ? posts.map(p => `
+          <div class="item">
+            <span class="tag">#${esc(p.id)}</span>
+            <span class="item-title">@${esc(p.username)}: ${esc((p.text || '').slice(0, 120))}</span>
+            <div class="item-actions"><button class="btn danger small" data-del-post="${esc(p.id)}">Удалить</button></div>
+          </div>`).join('')
+      : '<div class="empty">Постов пока нет.</div>';
+  } catch (e) { el.innerHTML = `<div class="empty">Ошибка: ${esc(e.message)}</div>`; }
+}
+
+$('modList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del-post]');
+  if (!b || !confirm('Удалить этот пост?')) return;
+  try {
+    await api('/api/admin/posts/' + encodeURIComponent(b.dataset.delPost), { method: 'DELETE' });
+    await Promise.all([loadModeration(), loadStats()]);
+    toast('Пост удалён');
+  } catch (err) { toast(err.message, true); }
+});
+
+async function loadModApps() {
+  const el = $('modAppsList');
+  try {
+    const d = await api('/api/admin/moderator/applications');
+    const apps = d.apps || [];
+    el.innerHTML = apps.length
+      ? apps.map(a => `
+          <div class="item">
+            <span class="tag">${esc(a.nickname)}</span>
+            <span class="item-title">${esc(a.tg)} · ${a.created_at ? esc(new Date(a.created_at).toLocaleString('ru-RU')) : ''}</span>
+            <div class="item-actions"><button class="btn danger small" data-del-app="${esc(a.id)}">Удалить</button></div>
+          </div>`).join('')
+      : '<div class="empty">Заявок нет.</div>';
+  } catch (e) { el.innerHTML = `<div class="empty">Ошибка: ${esc(e.message)}</div>`; }
+}
+
+$('modAppsList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del-app]');
+  if (!b || !confirm('Удалить заявку?')) return;
+  try {
+    await api('/api/admin/moderator/applications/' + encodeURIComponent(b.dataset.delApp), { method: 'DELETE' });
+    await Promise.all([loadModApps(), loadStats()]);
+    toast('Заявка удалена');
+  } catch (err) { toast(err.message, true); }
+});
+
+/* ================= РОЛИ ================= */
+async function loadRoles() {
+  const el = $('rolesList');
+  try {
+    const d = await api('/api/admin/roles');
+    const roles = d.roles || [];
+    el.innerHTML = roles.length
+      ? roles.map(r => `<div class="item"><span class="tag">${esc(r.tg_id)}</span><span class="item-title">${esc(r.role)}</span></div>`).join('')
+      : '<div class="empty">Ролей нет.</div>';
+  } catch (e) { el.innerHTML = '<div class="empty">Недостаточно прав для просмотра.</div>'; }
+}
+
+$('saveRole').addEventListener('click', async () => {
+  const tg_id = $('roleTgId').value.trim();
+  const role = $('roleSelect').value;
+  if (!/^\d+$/.test(tg_id)) return toast('Введите корректный Telegram ID', true);
+  try {
+    await api('/api/admin/roles', { method: 'POST', body: JSON.stringify({ tg_id: Number(tg_id), role }) });
+    toast('Роль сохранена');
+    await loadRoles();
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ================= РАЗДЕЛЫ ================= */
+async function loadConfig() {
+  try {
+    const d = await api('/api/admin/config');
+    const s = d.sections || {};
+    $('sec-updates').checked = s.updates !== false;
+    $('sec-news').checked = s.news !== false;
+    $('sec-community').checked = s.community !== false;
+    $('sec-moderatorForm').checked = s.moderatorForm === true;
+  } catch {}
+}
+
+$('saveSections').addEventListener('click', async () => {
+  const sections = {
+    updates: $('sec-updates').checked,
+    news: $('sec-news').checked,
+    community: $('sec-community').checked,
+    moderatorForm: $('sec-moderatorForm').checked
+  };
+  try {
+    await api('/api/admin/config', { method: 'POST', body: JSON.stringify({ sections }) });
+    toast('Разделы сохранены');
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ================= TELEGRAM ================= */
+$('tgSend').addEventListener('click', async () => {
+  const message = $('tgMessage').value.trim();
+  if (!message) return toast('Введите сообщение', true);
+  if (!confirm('Отправить сообщение в Telegram-канал?')) return;
+  try {
+    await api('/api/admin/bot/send', { method: 'POST', body: JSON.stringify({ message }) });
+    $('tgMessage').value = '';
+    toast('Telegram подтвердил отправку');
+  } catch (e) { toast(e.message, true); }
+});
+
+/* ==========================================================
+   GITHUB FULL EXPLORER (Проводник по всем файлам)
+   ========================================================== */
+
+// Инициализация проводника (загрузка корня)
+async function loadGhFiles(path = '') {
+  currentGhDir = path;
+  const el = $('ghFilesList');
+  const breadcrumbs = $('ghBreadcrumbs');
+
+  // Рисуем путь (хлебные крошки)
+  if (!path) {
+    breadcrumbs.innerHTML = 'Корень репозитория /';
+  } else {
+    const parts = path.split('/');
+    let html = `<a href="#" onclick="loadGhFiles(''); return false;">Корень</a> / `;
+    let currentPath = '';
+    parts.forEach((part, i) => {
+      currentPath += (i > 0 ? '/' : '') + part;
+      if (i === parts.length - 1) {
+        html += `<b>${esc(part)}</b>`;
+      } else {
+        html += `<a href="#" onclick="loadGhFiles('${currentPath}'); return false;">${esc(part)}</a> / `;
+      }
+    });
+    breadcrumbs.innerHTML = html;
+  }
+
+  el.innerHTML = '<div class="empty">Загрузка…</div>';
+
+  try {
+    const d = await api('/api/admin/github/list?path=' + encodeURIComponent(path));
+    const files = d.files || [];
+    
+    if (!files.length) {
+      el.innerHTML = '<div class="empty">Папка пуста.</div>';
+      return;
+    }
+
+    // Сначала папки, потом файлы
+    files.sort((a, b) => {
+      if (a.type === 'dir' && b.type !== 'dir') return -1;
+      if (a.type !== 'dir' && b.type === 'dir') return 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    el.innerHTML = files.map(f => {
+      const isDir = f.type === 'dir';
+      const icon = isDir ? '<span class="folder-icon">📁</span>' : '<span class="file-icon">📄</span>';
+      // Если это папка - кликаем и заходим, если файл - открываем
+      const clickAction = isDir ? `loadGhFiles('${f.path}')` : `openGhFile('${f.path}')`;
+      
+      return `
+        <div class="item" onclick="${clickAction}">
+          <span class="tag" style="background:transparent; border:none; padding:0;">${icon}</span>
+          <span class="item-title">${esc(f.name)}</span>
+          <div class="item-actions">
+            <span style="font-size:11px;color:var(--muted);">${isDir ? 'Папка' : (f.size || 0) + ' байт'}</span>
+            ${!isDir ? `<button class="btn ghost small" onclick="event.stopPropagation(); openGhFile('${f.path}')">✎</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    el.innerHTML = `<div class="empty" style="color:var(--red)">Ошибка: ${esc(e.message)}</div>`;
+  }
+}
+
+window.loadGhFiles = loadGhFiles; // Делаем глобальной для onclick
+
+$('ghRefreshList').addEventListener('click', () => loadGhFiles(currentGhDir));
+
+// Открытие файла для редактирования
+async function openGhFile(path) {
+  try {
+    const d = await api('/api/admin/github/file?path=' + encodeURIComponent(path));
+    currentGhPath = path;
+    currentGhSha = d.sha;
+    
+    $('ghEditPath').textContent = path;
+    $('ghEditorContent').value = d.content || '';
+    $('ghEditorBbcode').value = '';
+    $('ghCommitMsg').value = 'Update ' + path;
+    
+    // Показываем редактор
+    $('ghEditor').classList.remove('hidden');
+    
+    // Если это JSON и лежит в updates - даем кнопку BB-code
+    if (path.endsWith('.json') && path.includes('updates')) {
+      $('btnModeBbcode').classList.remove('hidden');
+      try {
+        // Пробуем сконвертировать в BB-code
+        const json = JSON.parse(d.content);
+        $('ghEditorBbcode').value = jsonToBbcode(json);
+      } catch(e) { /* Если JSON кривой, BB-code не сгенерируется */ }
+    } else {
+      $('btnModeBbcode').classList.add('hidden');
+      setEditorMode('code');
+    }
+
+    $('ghEditor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { toast(e.message, true); }
+}
+window.openGhFile = openGhFile;
+
+// Создание нового файла
+$('ghNewFileTop').addEventListener('click', () => {
+  const name = prompt('Имя нового файла (например, script.js или 2026-11-01.json):');
+  if (!name) return;
+  
+  // Если мы в корне, создаст в корне. Если в папке - создаст в папке.
+  const fullPath = currentGhDir ? `${currentGhDir}/${name}` : name;
+  
+  currentGhPath = fullPath;
+  currentGhSha = null; // null означает создание нового файла в GitHub API
+  
+  $('ghEditPath').textContent = fullPath;
+  $('ghEditorContent').value = ''; // Пустой файл
+  $('ghEditorBbcode').value = '';
+  $('ghCommitMsg').value = 'Create ' + fullPath;
+  
+  $('ghEditor').classList.remove('hidden');
+  setEditorMode('code');
+});
+
+// Переключение режимов (Код / BB-code)
+function setEditorMode(mode) {
+  editorMode = mode;
+  document.querySelectorAll('.editor-head [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  $('editorCodeWrap').classList.toggle('hidden', mode !== 'code');
+  $('editorBbcodeWrap').classList.toggle('hidden', mode !== 'bbcode');
+}
+
+document.querySelectorAll('.editor-head [data-mode]').forEach(b => {
+  b.addEventListener('click', () => {
+    try {
+      if (editorMode === 'code' && b.dataset.mode === 'bbcode') {
+        // Конвертируем JSON -> BB-code
+        $('ghEditorBbcode').value = jsonToBbcode(JSON.parse($('ghEditorContent').value));
+      } else if (editorMode === 'bbcode' && b.dataset.mode === 'code') {
+        // Конвертируем BB-code -> JSON
+        $('ghEditorContent').value = JSON.stringify(bbcodeToJson($('ghEditorBbcode').value), null, 2);
+      }
+      setEditorMode(b.dataset.mode);
+    } catch (e) { toast('Ошибка конвертации: ' + e.message, true); }
+  });
+});
+
+// Сохранение файла
+$('ghSave').addEventListener('click', async () => {
+  if (!currentGhPath) return;
+  try {
+    let content = $('ghEditorContent').value;
+    // Если выбран режим BB-code, конвертируем его в JSON перед сохранением
+    if (editorMode === 'bbcode') {
+      content = JSON.stringify(bbcodeToJson($('ghEditorBbcode').value), null, 2);
+    }
+    // Валидация JSON (если это .json файл)
+    if (currentGhPath.endsWith('.json')) {
+        JSON.parse(content);
+    }
+
+    const btn = $('ghSave');
+    setLoading(btn, true);
+    
+    await api('/api/admin/github/file', {
+      method: 'POST',
+      body: JSON.stringify({
+        path: currentGhPath,
+        content: content,
+        message: $('ghCommitMsg').value || 'Update via admin',
+        sha: currentGhSha || undefined
+      })
+    });
+    
+    toast('Сохранено в GitHub');
+    await loadGhFiles(currentGhDir); // Обновляем список
+    // Закрываем редактор при создании, оставляем открытым при редактировании
+    if (!currentGhSha) $('ghEditor').classList.add('hidden');
+    
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    setLoading($('ghSave'), false);
+  }
+});
+
+// Удаление файла
+$('ghDelete').addEventListener('click', async () => {
+  if (!currentGhPath || !currentGhSha) return toast('Файл не выбран', true);
+  if (!confirm('Удалить файл ' + currentGhPath + '?')) return;
+  try {
+    await api('/api/admin/github/file', {
+      method: 'DELETE',
+      body: JSON.stringify({ path: currentGhPath, sha: currentGhSha, message: 'Delete via admin' })
+    });
+    toast('Файл удалён');
+    $('ghEditor').classList.add('hidden');
+    await loadGhFiles(currentGhDir);
+  } catch (e) { toast(e.message, true); }
+});
+
+$('ghCloseEditor').addEventListener('click', () => $('ghEditor').classList.add('hidden'));
+
+// --- ПАРСЕРЫ BB-CODE ---
+function parseAttrs(s) {
+  const o = {}, re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/g;
+  let m;
+  while ((m = re.exec(s))) o[m[1]] = m[2] ?? m[3] ?? m[4];
+  return o;
+}
+function bbcodeToJson(bb) {
+  const um = bb.match(/\[update\s+([^\]]+)\]([\s\S]*?)\[\/update\]/);
+  if (!um) throw Error('Не найден [update ...]');
+  const a = parseAttrs(um[1]), body = um[2], sm = body.match(/\[summary\]([\s\S]*?)\[\/summary\]/), items = [], re = /\[item\s+([^\]]+)\]([\s\S]*?)\[\/item\]/g;
+  let m;
+  while ((m = re.exec(body))) {
+    const ia = parseAttrs(m[1]), ib = m[2], dm = ib.match(/\[desc\]([\s\S]*?)\[\/desc\]/), diffs = [], dr = /\[diff\s+([^\]]+)\]/g;
+    let x;
+    while ((x = dr.exec(ib))) diffs.push(parseAttrs(x[1]));
+    items.push({ id: ia.id || '', title: ia.title || '', type: ia.type || 'change', category: ia.category || 'other', desc: dm ? dm[1].trim() : '', diffs });
+  }
+  return { id: a.id || '', date: a.date || '', title: a.title || '', summary: sm ? sm[1].trim() : '', items };
+}
+function jsonToBbcode(j) {
+  let out = `[update id="${j.id||''}" date="${j.date||''}" title="${j.title||''}"]\n`;
+  if (j.summary) out += `[summary]${j.summary}[/summary]\n\n`;
+  for (const it of j.items || []) {
+    out += `[item id="${it.id||''}" title="${it.title||''}" type="${it.type||'change'}" category="${it.category||'other'}"]\n`;
+    if (it.desc) out += `[desc]${it.desc}[/desc]\n`;
+    for (const d of it.diffs || []) out += `[diff field="${d.field||''}" old="${d.old||''}" new="${d.new||''}"]\n`;
+    out += '[/item]\n\n';
+  }
+  return out + '[/update]';
+}
+
+/* ================= НАВИГАЦИЯ ================= */
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-view]');
+  if (!b) return;
+  document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + b.dataset.view));
+});
+
+</script>
+</body>
+</html>
