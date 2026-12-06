@@ -21,6 +21,9 @@
   .head .logo{width:46px;height:46px;background:linear-gradient(135deg,var(--accent),var(--violet));border-radius:13px;display:grid;place-items:center;font-size:22px;box-shadow:0 0 22px var(--glow)}
   .head .t{font-size:20px;font-weight:800;letter-spacing:-.4px}
   .head .s{font-size:12.5px;color:var(--dim)}
+
+  .editor-mode-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .editor-mode-tabs .btn.active{background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff;border-color:var(--accent)}
   
   .user-badge { 
     display: inline-flex; align-items: center; gap: 8px; 
@@ -167,7 +170,6 @@
     <button class="tab" data-tab="sections">🧩 Разделы</button>
     <button class="tab" data-tab="moderators">📝 Модераторы</button>
     <button class="tab" data-tab="roles">👑 Роли</button>
-    <button class="tab" data-tab="news">📰 Новости</button>
   </div>
 
   <!-- DASHBOARD -->
@@ -230,41 +232,45 @@
   <div class="tab-content" id="tab-github">
     <div class="panel">
       <h2><span class="ic">📂</span>Файлы на GitHub</h2>
-      <div class="hint">Список файлов в <code>data/updates/</code>. Нажми на файл, чтобы открыть в редакторе.</div>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button class="btn btn-ghost btn-sm" id="ghRefreshList">🔄 Обновить</button>
+        <button class="btn btn-green btn-sm" id="ghNewFileTop">➕ Новый файл</button>
+      </div>
       <div class="items-list" id="ghFilesList"><div class="empty">Загрузка…</div></div>
     </div>
 
     <div class="panel" id="ghEditor" style="display:none">
       <h2><span class="ic">✏️</span>Редактор <span id="ghEditPath" style="font-size:13px;color:var(--accent-2);margin-left:8px"></span></h2>
-      <div class="field full">
-        <label>Содержимое файла (JSON)</label>
-        <textarea id="ghEditorContent" style="min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12px"></textarea>
+      <div class="editor-mode-tabs">
+        <button class="btn btn-sm btn-ghost editor-mode active" data-mode="bbcode">📝 BB-code</button>
+        <button class="btn btn-sm btn-ghost editor-mode" data-mode="json">📄 JSON</button>
+        <button class="btn btn-sm btn-ghost" id="ghValidate" style="margin-left:auto">✓ Проверить</button>
+        <button class="btn btn-sm btn-red" id="ghDelete">🗑 Удалить файл</button>
       </div>
-      <div class="field full">
+
+      <div id="editorBbcodeWrap">
+        <div class="field full">
+          <label>BB-code</label>
+          <textarea id="ghEditorBbcode" style="min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6"></textarea>
+        </div>
+      </div>
+
+      <div id="editorJsonWrap" style="display:none">
+        <div class="field full">
+          <label>JSON</label>
+          <textarea id="ghEditorContent" style="min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12px"></textarea>
+        </div>
+      </div>
+
+      <div class="field full" style="margin-top:14px">
         <label>Сообщение коммита</label>
         <input type="text" id="ghCommitMsg" placeholder="Update via admin">
       </div>
       <div class="btn-row">
-        <button class="btn btn-primary" id="ghSave">💾 Сохранить в GitHub</button>
+        <button class="btn btn-primary" id="ghSave">💾 Сохранить</button>
         <button class="btn btn-ghost" id="ghCancel">Отмена</button>
-        <button class="btn btn-ghost" id="ghNewFile">➕ Создать новый файл</button>
       </div>
-    </div>
-
-    <div class="panel">
-      <h2><span class="ic">🤖</span>Генерация промпта для ИИ</h2>
-      <div class="hint">Заполни поля — получишь готовый промпт для нейросети.</div>
-      <div class="form-grid">
-        <div class="field"><label>Дата</label><input type="date" id="aiDate"></div>
-        <div class="field"><label>Заголовок</label><input type="text" id="aiTitle" placeholder="Обновление от..."></div>
-        <div class="field full"><label>Описание</label><textarea id="aiSummary"></textarea></div>
-      </div>
-      <button class="btn btn-primary" id="genPrompt">📝 Сгенерировать промпт</button>
-      <div class="field full" style="margin-top:14px">
-        <label>Промпт</label>
-        <textarea id="aiPrompt" style="min-height:120px;font-family:'JetBrains Mono',monospace;font-size:12px" readonly></textarea>
-      </div>
-      <button class="btn btn-ghost" id="copyPrompt">📋 Скопировать</button>
+      <div class="json-preview" id="ghPreview" style="margin-top:14px;display:none"></div>
     </div>
   </div>
 
@@ -325,23 +331,6 @@
         <button class="btn btn-primary" id="saveRole">💾 Сохранить роль</button>
       </div>
       <div class="items-list" id="rolesList" style="margin-top:16px"><div class="empty">Загрузка…</div></div>
-    </div>
-  </div>
-
-    <!-- NEWS -->
-  <div class="tab-content" id="tab-news">
-    <div class="panel">
-      <h2><span class="ic">📰</span>Создать новость</h2>
-      <div class="form-grid">
-        <div class="field"><label>Заголовок</label><input type="text" id="newsTitle" placeholder="Важное событие"></div>
-        <div class="field"><label>Дата</label><input type="date" id="newsDate"></div>
-        <div class="field full"><label>Текст новости</label><textarea id="newsText" style="min-height:100px"></textarea></div>
-      </div>
-      <button class="btn btn-primary" id="btnAddNews">📤 Опубликовать</button>
-    </div>
-    <div class="panel">
-      <h2><span class="ic">📋</span>Список новостей</h2>
-      <div class="items-list" id="newsList"><div class="empty">Загрузка…</div></div>
     </div>
   </div>
 
@@ -638,6 +627,39 @@ async function openGhFile(path){
   } catch(e){ toast(e.message, true); }
 }
 
+// === BB-code ===
+function parseAttrs(str){
+  const obj = {}; const re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/g; let m;
+  while((m = re.exec(str)) !== null) obj[m[1]] = m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : m[4]);
+  return obj;
+}
+function bbcodeToJson(bb){
+  const um = bb.match(/\[update\s+([^\]]+)\]([\s\S]*?)\[\/update\]/);
+  if(!um) throw new Error('Не найден [update ...]');
+  const attrs = parseAttrs(um[1]); const body = um[2];
+  const sm = body.match(/\[summary\]([\s\S]*?)\[\/summary\]/);
+  const items = []; const itemRe = /\[item\s+([^\]]+)\]([\s\S]*?)\[\/item\]/g; let im;
+  while((im = itemRe.exec(body)) !== null){
+    const ia = parseAttrs(im[1]); const ib = im[2];
+    const dm = ib.match(/\[desc\]([\s\S]*?)\[\/desc\]/);
+    const diffs = []; const diffRe = /\[diff\s+([^\]]+)\]/g; let df;
+    while((df = diffRe.exec(ib)) !== null) diffs.push(parseAttrs(df[1]));
+    items.push({ id: ia.id||'', title: ia.title||'', type: ia.type||'change', category: ia.category||'other', desc: dm?dm[1].trim():'', diffs });
+  }
+  return { id: attrs.id||'', date: attrs.date||'', title: attrs.title||'', summary: sm?sm[1].trim():'', items };
+}
+function jsonToBbcode(j){
+  let out = `[update id="${j.id||''}" date="${j.date||''}" title="${j.title||''}"]\n`;
+  if(j.summary) out += `[summary]${j.summary}[/summary]\n\n`;
+  (j.items||[]).forEach(it => {
+    out += `[item id="${it.id||''}" title="${it.title||''}" type="${it.type||'change'}" category="${it.category||'other'}"]\n`;
+    if(it.desc) out += `[desc]${it.desc}[/desc]\n`;
+    (it.diffs||[]).forEach(d => { out += `[diff field="${d.field||''}" old="${d.old||''}" new="${d.new||''}"]\n`; });
+    out += '[/item]\n\n';
+  });
+  return out + '[/update]';
+}
+
 document.getElementById('ghSave').addEventListener('click', async () => {
   if(!currentGhPath) return;
   const content = document.getElementById('ghEditorContent').value;
@@ -801,50 +823,6 @@ document.getElementById('tabs').addEventListener('click', e => {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   const target = document.getElementById('tab-' + tab.dataset.tab);
   if(target) target.classList.add('active');
-});
-
-/* ============================================================
-   НОВОСТИ
-   ============================================================ */
-async function loadNews() {
-  const el = document.getElementById('newsList');
-  try {
-    const data = await api('/api/admin/news');
-    const news = data.news || [];
-    if(!news.length) { el.innerHTML = '<div class="empty">Новостей нет.</div>'; return; }
-    
-    el.innerHTML = news.map(n => `
-      <div class="item-row">
-        <span class="iid">${escapeAttr(n.date || '—')}</span>
-        <span class="ititle">${escapeAttr(n.title)}: ${escapeAttr(n.text.slice(0, 40))}...</span>
-        <span class="iacts"><button class="btn btn-red btn-sm" data-del-news="${n.id}">✕</button></span>
-      </div>
-    `).join('');
-    
-    el.querySelectorAll('[data-del-news]').forEach(b => {
-      b.addEventListener('click', async () => {
-        if(!confirm('Удалить новость?')) return;
-        try { await api('/api/admin/news/' + b.dataset.delNews, { method: 'DELETE' }); loadNews(); toast('Удалено'); }
-        catch(e){ toast(e.message, true); }
-      });
-    });
-  } catch(e) { el.innerHTML = '<div class="empty">Ошибка загрузки новостей</div>'; }
-}
-
-document.getElementById('btnAddNews').addEventListener('click', async () => {
-  const title = document.getElementById('newsTitle').value.trim();
-  const text = document.getElementById('newsText').value.trim();
-  const date = document.getElementById('newsDate').value || new Date().toISOString().slice(0,10);
-  
-  if(!title || !text) return toast('Заполни заголовок и текст', true);
-  
-  try {
-    await api('/api/admin/news', { method: 'POST', body: JSON.stringify({ title, text, date }) });
-    toast('Новость опубликована!');
-    document.getElementById('newsTitle').value = '';
-    document.getElementById('newsText').value = '';
-    loadNews();
-  } catch(e) { toast(e.message, true); }
 });
 
 function escapeAttr(s){
