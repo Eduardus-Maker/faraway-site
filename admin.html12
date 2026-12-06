@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Админ-панель · Arizona Faraway — 26</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter','Segoe UI',system-ui,sans-serif;
+    background:var(--bg-0);color:var(--text);
+    line-height:1.6;min-height:100vh;
+    background-image:var(--bg-image);
+    transition:background .4s, color .4s;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 100px}
+  
+  .editor-mode-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .editor-mode-tabs .btn.active{background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff;border-color:var(--accent)}
+  .head{display:flex;align-items:center;gap:14px;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .head .logo{width:46px;height:46px;background:linear-gradient(135deg,var(--accent),var(--violet));border-radius:13px;display:grid;place-items:center;font-size:22px;box-shadow:0 0 22px var(--glow)}
+  .head .t{font-size:20px;font-weight:800;letter-spacing:-.4px}
+  .head .s{font-size:12.5px;color:var(--dim)}
+  
+  .user-badge { 
+    display: inline-flex; align-items: center; gap: 8px; 
+    background: color-mix(in srgb, var(--accent) 15%, transparent); 
+    border: 1px solid var(--accent); color: var(--accent-2); 
+    padding: 4px 12px; border-radius: 99px; 
+    font-size: 12px; font-weight: 700; 
+    margin-left: auto; margin-right: 15px; 
+  }
+  .status{font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;display:inline-flex;align-items:center;gap:7px}
+  .status.on{background:color-mix(in srgb, var(--green) 12%, transparent);color:var(--green);border:1px solid color-mix(in srgb, var(--green) 40%, transparent)}
+  .status.off{background:color-mix(in srgb, var(--red) 12%, transparent);color:var(--red);border:1px solid color-mix(in srgb, var(--red) 40%, transparent)}
+  .status .dot{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+
+  .panel{background:linear-gradient(160deg,var(--card),color-mix(in srgb, var(--bg-2) 60%, transparent));border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:20px}
+  .panel h2{font-size:16px;font-weight:700;letter-spacing:-.2px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .panel h2 .ic{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);display:grid;place-items:center;font-size:14px}
+  .panel .hint{font-size:12.5px;color:var(--dim);margin-bottom:14px;line-height:1.5}
+  .panel .hint code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;font-size:11.5px;color:var(--accent-3)}
+
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .form-grid .full{grid-column:1/-1}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;font-weight:600;color:var(--text-2);letter-spacing:.2px}
+  .field input,.field select,.field textarea{
+    background:color-mix(in srgb, var(--bg-0) 60%, transparent);
+    border:1px solid var(--border);color:var(--text);
+    padding:10px 13px;border-radius:10px;
+    font-size:13.5px;font-family:inherit;outline:none;
+    transition:.2s;width:100%;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+    background:color-mix(in srgb, var(--card-2) 60%, transparent);
+  }
+  .field textarea{resize:vertical;min-height:70px;font-family:inherit}
+  .field select{cursor:pointer}
+  .field select option{background:var(--card);color:var(--text)}
+
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:11px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;border:none;transition:.25s;text-decoration:none;white-space:nowrap}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff;box-shadow:0 6px 22px var(--glow)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px var(--glow)}
+  .btn-ghost{background:color-mix(in srgb, var(--card) 70%, transparent);border:1px solid var(--border-2);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);background:color-mix(in srgb, var(--card-2) 90%, transparent)}
+  .btn-green{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 6px 22px color-mix(in srgb, var(--green) 30%, transparent)}
+  .btn-green:hover{transform:translateY(-2px)}
+  .btn-red{background:color-mix(in srgb, var(--red) 12%, transparent);border:1px solid color-mix(in srgb, var(--red) 40%, transparent);color:var(--red)}
+  .btn-red:hover{background:color-mix(in srgb, var(--red) 22%, transparent)}
+  .btn-sm{padding:6px 12px;font-size:12px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+  .items-list{display:flex;flex-direction:column;gap:8px}
+  .item-row{background:color-mix(in srgb, var(--bg-0) 40%, transparent);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;transition:.2s}
+  .item-row:hover{border-color:var(--border-2);background:color-mix(in srgb, var(--card-2) 50%, transparent)}
+  .item-row .iid{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent-2);background:color-mix(in srgb, var(--accent) 10%, transparent);border:1px solid color-mix(in srgb, var(--accent) 25%, transparent);padding:2px 8px;border-radius:6px;font-weight:600;flex-shrink:0}
+  .item-row .ititle{flex:1;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .item-row .iacts{display:flex;gap:6px;flex-shrink:0}
+
+  .empty{text-align:center;padding:30px;color:var(--dim);font-size:13px}
+  .json-preview{background:color-mix(in srgb, var(--bg-0) 70%, transparent);border:1px solid var(--border);border-radius:12px;padding:14px;font-family:'JetBrains Mono','Consolas',monospace;font-size:11.5px;color:var(--text-2);max-height:280px;overflow:auto;white-space:pre;line-height:1.55}
+
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:color-mix(in srgb, var(--card) 98%, transparent);border:1px solid var(--green);color:var(--green);padding:12px 22px;border-radius:12px;font-size:13.5px;font-weight:600;box-shadow:0 20px 50px rgba(0,0,0,.6), 0 0 30px color-mix(in srgb, var(--green) 20%, transparent);z-index:200;opacity:0;pointer-events:none;transition:.4s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(14px);max-width:90vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.err{border-color:var(--red);color:var(--red);box-shadow:0 20px 50px rgba(0,0,0,.6), 0 0 30px color-mix(in srgb, var(--red) 20%, transparent)}
+
+  .gate{position:fixed;inset:0;z-index:100;background:color-mix(in srgb, var(--bg-0) 96%, transparent);backdrop-filter:blur(20px);display:grid;place-items:center;padding:22px;transition:.4s;overflow-y:auto}
+  .gate.hidden{opacity:0;pointer-events:none;visibility:hidden}
+  .gate-card{max-width:480px;width:100%;background:linear-gradient(160deg,var(--card),color-mix(in srgb, var(--bg-2) 80%, transparent));border:1px solid var(--border-2);border-radius:22px;padding:34px 30px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7);margin:auto}
+  .gate-card .g-icon{width:70px;height:70px;margin:0 auto 20px;background:linear-gradient(135deg,var(--accent),var(--violet));border-radius:20px;display:grid;place-items:center;font-size:32px;box-shadow:0 0 40px var(--glow)}
+  .gate-card h2{font-size:22px;font-weight:800;margin-bottom:8px;letter-spacing:-.5px}
+  .gate-card > p{color:var(--text-2);font-size:13.5px;margin-bottom:22px;line-height:1.55}
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; padding: 8px; background: color-mix(in srgb, var(--card) 60%, transparent); border: 1px solid var(--border); border-radius: 14px; }
+  .tab { padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; border: none; background: transparent; color: var(--text-2); cursor: pointer; transition: .2s; }
+  .tab:hover { color: var(--text); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .tab.active { color: #fff; background: linear-gradient(135deg, var(--accent), var(--violet)); box-shadow: 0 4px 14px var(--glow); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat-box { background: color-mix(in srgb, var(--bg-0) 50%, transparent); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .stat-box .val { font-size: 24px; font-weight: 800; color: var(--accent); }
+  .stat-box .lbl { font-size: 12px; color: var(--dim); font-weight: 600; text-transform: uppercase; margin-top: 4px; }
+
+  @media (max-width:640px){
+    .form-grid{grid-template-columns:1fr}
+    .head .status{display:none}
+    .user-badge { margin-left: 0; margin-top: 10px; width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN GATE -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="g-icon">🔐</div>
+    <h2>Вход в админ-панель</h2>
+    <p>Введите данные, которые выдал вам Telegram-бот.</p>
+
+    <div class="field" style="text-align:left;margin-bottom:12px">
+      <label>Логин-код</label>
+      <input type="text" id="loginCode" placeholder="azfw_xxxxxx" autocomplete="off">
+    </div>
+    
+    <div class="field" style="text-align:left;margin-bottom:12px">
+      <label>Пароль</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="off">
+    </div>
+
+    <div class="field" style="text-align:left;margin-bottom:18px">
+      <label>Админ-код</label>
+      <input type="text" id="adminCode" placeholder="0000" maxlength="4" autocomplete="off">
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center" id="loginBtn">
+      🚀 Войти
+    </button>
+
+    <div style="margin-top: 20px; font-size: 13px; color: var(--dim);">
+      Нет доступа? <a href="https://t.me/arizona_faraway26" target="_blank" style="color:var(--accent-2)">Напиши боту</a>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="wrap" id="mainWrap" style="display:none">
+
+  <div class="head">
+    <div class="logo">⚙️</div>
+    <div>
+      <div class="t">Админ-панель</div>
+      <div class="s">Arizona Faraway — 26 · управление сайтом</div>
+    </div>
+    <div class="user-badge" id="userBadge">Загрузка...</div>
+    <div class="status off" id="status"><span class="dot"></span><span id="statusText">Не авторизован</span></div>
+    <button class="btn btn-red btn-sm" id="logoutHeader" style="margin-left: 10px;">Выйти 🚪</button>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard">📊 Обзор</button>
+    <button class="tab" data-tab="github">🐙 GitHub CMS</button>
+    <button class="tab" data-tab="sections">🧩 Разделы</button>
+    <button class="tab" data-tab="moderators">📝 Модераторы</button>
+    <button class="tab" data-tab="roles">👑 Роли</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="tab-content active" id="tab-dashboard">
+    <div class="panel">
+      <h2><span class="ic">📊</span>Статистика сайта</h2>
+      <div class="stat-grid" id="statsGrid">
+        <div class="stat-box"><div class="val" id="statPosts">-</div><div class="lbl">Постов</div></div>
+        <div class="stat-box"><div class="val" id="statApps">-</div><div class="lbl">Заявок</div></div>
+        <div class="stat-box"><div class="val" id="statAdmins">-</div><div class="lbl">Админов</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="refreshStats">🔄 Обновить данные</button>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">🛠️</span>Техническое обслуживание</h2>
+      <div class="hint">Включи тех.режим — обычные посетители увидят заглушку, а админы продолжат работу.</div>
+      <div class="btn-row">
+        <button class="btn btn-red" id="toggleMaint">🔴 Включить тех.режим</button>
+        <button class="btn btn-green" id="toggleMaintOff" style="display:none">🟢 Выключить тех.режим</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">🔑</span>Смена пароля</h2>
+      <div class="hint">Обнови свой пароль. После смены пароля старые сессии будут сброшены.</div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>Новый пароль</label>
+          <input type="password" id="newPass" placeholder="Мин. 4 символа">
+        </div>
+      </div>
+      <button class="btn btn-primary" id="changePassBtn">💾 Сменить пароль</button>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">📋</span>Текущий список обновлений</h2>
+      <div class="hint">Управление через GitHub CMS во вкладке «GitHub CMS».</div>
+      <!-- ВОТ СЮДА ДОБАВЛЕН ID="itemsList" -->
+      <div class="items-list" id="itemsList"><div class="empty">Загрузка…</div></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">📤</span>Публикация</h2>
+      <div class="hint">Скачай JSON и положи в <code>data/updates.json</code>.</div>
+      <div class="btn-row">
+        <button class="btn btn-green" id="downloadJson">📥 Скачать updates.json</button>
+        <button class="btn btn-ghost" id="copyJson">📋 Скопировать JSON</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="ic">🔍</span>Предпросмотр JSON</h2>
+      <div class="json-preview" id="jsonPreview">[]</div>
+    </div>
+
+  </div>
+
+  <!-- GITHUB CMS -->
+  <div class="tab-content" id="tab-github">
+    <div class="panel">
+      <h2><span class="ic">📂</span>Файлы на GitHub</h2>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button class="btn btn-ghost btn-sm" id="ghRefreshList">🔄 Обновить</button>
+        <button class="btn btn-green btn-sm" id="ghNewFileTop">➕ Новый файл</button>
+      </div>
+      <div class="items-list" id="ghFilesList"><div class="empty">Загрузка…</div></div>
+    </div>
+
+    <div class="panel" id="ghEditor" style="display:none">
+      <h2><span class="ic">✏️</span>Редактор <span id="ghEditPath" style="font-size:13px;color:var(--accent-2);margin-left:8px"></span></h2>
+      <div class="editor-mode-tabs">
+        <button class="btn btn-sm btn-ghost editor-mode active" data-mode="bbcode">📝 BB-code</button>
+        <button class="btn btn-sm btn-ghost editor-mode" data-mode="json">📄 JSON</button>
+        <button class="btn btn-sm btn-ghost" id="ghValidate" style="margin-left:auto">✓ Проверить</button>
+        <button class="btn btn-sm btn-red" id="ghDelete">🗑 Удалить файл</button>
+      </div>
+
+      <div id="editorBbcodeWrap">
+        <div class="field full">
+          <label>BB-code</label>
+          <textarea id="ghEditorBbcode" style="min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6"></textarea>
+        </div>
+      </div>
+
+      <div id="editorJsonWrap" style="display:none">
+        <div class="field full">
+          <label>JSON</label>
+          <textarea id="ghEditorContent" style="min-height:300px;font-family:'JetBrains Mono',monospace;font-size:12px"></textarea>
+        </div>
+      </div>
+
+      <div class="field full" style="margin-top:14px">
+        <label>Сообщение коммита</label>
+        <input type="text" id="ghCommitMsg" placeholder="Update via admin">
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="ghSave">💾 Сохранить</button>
+        <button class="btn btn-ghost" id="ghCancel">Отмена</button>
+      </div>
+      <div class="json-preview" id="ghPreview" style="margin-top:14px;display:none"></div>
+    </div>
+  </div>
+
+  <!-- SECTIONS -->
+  <div class="tab-content" id="tab-sections">
+    <div class="panel">
+      <h2><span class="ic">🧩</span>Управление разделами</h2>
+      <div class="hint">Включай/выключай блоки на сайте.</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="sec-updates"> <span>Блок обновлений</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="sec-news"> <span>Блок новостей</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="sec-community"> <span>Блок сообщества</span>
+        </label>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer">
+          <input type="checkbox" id="sec-moderatorForm"> <span>Форма заявки модератора</span>
+        </label>
+      </div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary" id="saveSections">💾 Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODERATORS -->
+  <div class="tab-content" id="tab-moderators">
+    <div class="panel">
+      <h2><span class="ic">📝</span>Заявки на пост модератора</h2>
+      <div class="items-list" id="modAppsList"><div class="empty">Загрузка…</div></div>
+    </div>
+    
+    <div class="panel">
+      <h2><span class="ic">👥</span>Посты сообщества</h2>
+      <div class="hint">Удаление оскорбительных постов.</div>
+      <div class="items-list" id="modList"><div class="empty">Загрузка…</div></div>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <div class="tab-content" id="tab-roles">
+    <div class="panel">
+      <h2><span class="ic">👑</span>Управление ролями</h2>
+      <div class="hint">Добавляй/меняй роли по Telegram ID. <br><b style="color:var(--red)">Внимание: Доступно только основателям!</b></div>
+      <div class="form-grid">
+        <div class="field"><label>Telegram ID</label><input type="number" id="roleTgId" placeholder="123456789"></div>
+        <div class="field"><label>Роль</label>
+          <select id="roleSelect">
+            <option value="admin">Админ</option>
+            <option value="founder">Основатель</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="saveRole">💾 Сохранить роль</button>
+      </div>
+      <div class="items-list" id="rolesList" style="margin-top:16px"><div class="empty">Загрузка…</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   КОНФИГ
+   ============================================================ */
+const API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
+const STORAGE_KEY = 'azfw26_admin_token';
+
+let adminToken = localStorage.getItem(STORAGE_KEY) || '';
+let items = [];
+let maintOn = false;
+let currentRole = null;
+let currentGhPath = null;
+let currentGhSha = null;
+
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg, isError){
+  toastEl.textContent = msg;
+  toastEl.classList.toggle('err', !!isError);
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3500);
+}
+
+/* ============================================================
+   API helper
+   ============================================================ */
+async function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+  if(adminToken) opts.headers['Authorization'] = 'Bearer ' + adminToken;
+  
+  const r = await fetch(API_BASE + path, opts);
+  
+  if (r.status === 401) {
+    adminToken = '';
+    localStorage.removeItem(STORAGE_KEY);
+    showGate();
+    throw new Error('Сессия истекла. Войдите заново.');
+  }
+
+  const text = await r.text();
+  let data;
+  try { data = text ? JSON.parse(text) : {}; } catch(e){ data = { raw: text }; }
+  
+  if(!r.ok){
+    if (r.status === 403) toast('Братан, у тебя нет прав!', true);
+    const err = new Error(data.error || ('HTTP ' + r.status));
+    err.status = r.status;
+    err.data = data;
+    throw err;
+  }
+  return data;
+}
+
+/* ============================================================
+   GATE
+   ============================================================ */
+const gateEl = document.getElementById('gate');
+const mainWrap = document.getElementById('mainWrap');
+const statusEl = document.getElementById('status');
+const statusText = document.getElementById('statusText');
+const userBadge = document.getElementById('userBadge');
+
+function showGate(){ gateEl.classList.remove('hidden'); mainWrap.style.display = 'none'; }
+function showMain(){ gateEl.classList.add('hidden'); mainWrap.style.display = 'block'; }
+function setAuth(on, label, roleStr){
+  if(on){
+    statusEl.classList.remove('off'); statusEl.classList.add('on');
+    statusText.textContent = 'Онлайн';
+    const roleNames = { 'founder': '👑 ОСНОВАТЕЛЬ', 'admin': '🛡 АДМИН', 'helper': '🛠 ХЕЛПЕР' };
+    userBadge.textContent = `${roleNames[roleStr] || roleStr.toUpperCase()} | ${label}`;
+  } else {
+    statusEl.classList.remove('on'); statusEl.classList.add('off');
+    statusText.textContent = 'Не авторизован';
+    userBadge.textContent = 'Гость';
+  }
+}
+
+/* ============================================================
+   LOGIN & LOGOUT
+   ============================================================ */
+const loginBtn = document.getElementById('loginBtn');
+loginBtn.addEventListener('click', async () => {
+  const login_code = document.getElementById('loginCode').value.trim();
+  const password = document.getElementById('loginPass').value.trim();
+  const admin_code = document.getElementById('adminCode').value.trim();
+
+  if (!login_code || !password || !admin_code) return toast('Заполните все поля', true);
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Загрузка...';
+
+  try {
+    const res = await fetch(API_BASE + '/api/auth/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ login_code, password, admin_code })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Ошибка входа');
+
+    adminToken = data.token;
+    localStorage.setItem(STORAGE_KEY, adminToken);
+    showMain();
+    setAuth(true, data.username, data.role);
+    await loadAll();
+    toast('Добро пожаловать!');
+  } catch (e) {
+    toast(e.message, true);
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = '🚀 Войти';
+  }
+});
+
+async function doLogout() {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch(e){}
+  adminToken = '';
+  localStorage.removeItem(STORAGE_KEY);
+  setAuth(false);
+  showGate();
+  toast('Вы вышли из системы');
+}
+document.getElementById('logoutHeader').addEventListener('click', doLogout);
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+(async function boot(){
+  if(!adminToken){ showGate(); return; }
+  try {
+    const me = await api('/api/admin/me');
+    currentRole = me.role;
+    setAuth(true, me.username, me.role);
+    showMain();
+    await loadAll();
+  } catch(e){ showGate(); }
+})();
+
+/* ============================================================
+   LOAD FUNCTIONS
+   ============================================================ */
+async function loadAll(){
+  await loadStats();
+  await loadItems();
+  await loadMaint();
+  await loadModeration();
+  await loadGhFiles();
+  await loadConfig();
+  await loadModApps();
+  await loadRoles();
+}
+
+async function loadStats(){
+  try {
+    const data = await api('/api/admin/stats');
+    document.getElementById('statPosts').textContent = data.posts || 0;
+    document.getElementById('statApps').textContent = data.apps || 0;
+    document.getElementById('statAdmins').textContent = data.admins || 0;
+  } catch(e){}
+}
+document.getElementById('refreshStats').addEventListener('click', loadStats);
+
+async function loadItems(){
+  const itemsListEl = document.getElementById('itemsList');
+  const previewEl = document.getElementById('jsonPreview');
+  
+  if (!itemsListEl) return;
+
+  try {
+    const data = await api('/api/admin/updates');
+    items = data.items || [];
+    
+    if(!items.length){ 
+      itemsListEl.innerHTML = '<div class="empty">Пока пусто.</div>'; 
+    } else {
+      itemsListEl.innerHTML = items.map(it => `
+        <div class="item-row t-${it.type || 'change'}">
+          <span class="iid">${escapeAttr(it.id)}</span>
+          <span class="ititle">${escapeAttr(it.title)}</span>
+        </div>
+      `).join('');
+    }
+    
+    if(previewEl) previewEl.textContent = JSON.stringify(items, null, 2);
+    
+  } catch(e){ 
+    toast('Не загрузить обновления: ' + e.message, true); 
+    itemsListEl.innerHTML = '<div class="empty" style="color:var(--red)">Ошибка загрузки обновлений</div>';
+  }
+}
+
+async function loadMaint(){
+  try {
+    const data = await api('/api/admin/site');
+    maintOn = !!(data.maintenance && (data.maintenance === true || data.maintenance.enabled));
+    updateMaintButtons();
+  } catch(e){}
+}
+
+function updateMaintButtons(){
+  const on = document.getElementById('toggleMaint');
+  const off = document.getElementById('toggleMaintOff');
+  if(maintOn){ on.style.display = 'none'; off.style.display = 'inline-flex'; }
+  else { on.style.display = 'inline-flex'; off.style.display = 'none'; }
+}
+
+document.getElementById('toggleMaint').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/site', { method: 'POST', body: JSON.stringify({ maintenance: { enabled: true, started_at: new Date().toISOString() } }) });
+    maintOn = true; updateMaintButtons(); toast('Тех.режим включён');
+  } catch(e){ toast(e.message, true); }
+});
+document.getElementById('toggleMaintOff').addEventListener('click', async () => {
+  try {
+    await api('/api/admin/site', { method: 'POST', body: JSON.stringify({ maintenance: { enabled: false } }) });
+    maintOn = false; updateMaintButtons(); toast('Тех.режим выключен');
+  } catch(e){ toast(e.message, true); }
+});
+
+document.getElementById('changePassBtn').addEventListener('click', async () => {
+  const pass = document.getElementById('newPass').value.trim();
+  if(pass.length < 4) return toast('Пароль слишком короткий', true);
+  try {
+    await api('/api/admin/change-pass', { method: 'POST', body: JSON.stringify({ password: pass }) });
+    toast('Пароль успешно изменён!');
+    document.getElementById('newPass').value = '';
+    setTimeout(() => { doLogout(); }, 2000);
+  } catch(e) { toast(e.message, true); }
+});
+
+/* ============================================================
+   ОСТАЛЬНЫЕ ФУНКЦИИ
+   ============================================================ */
+async function loadModeration(){
+  const el = document.getElementById('modList');
+  try {
+    const data = await api('/api/admin/posts');
+    const posts = data.posts || [];
+    if(!posts.length){ el.innerHTML = '<div class="empty">Постов пока нет.</div>'; return; }
+    el.innerHTML = posts.map(p => `
+      <div class="item-row">
+        <span class="iid">#${p.id}</span>
+        <span class="ititle">@${p.username}: ${escapeAttr((p.text || '').slice(0, 80))}</span>
+        <span class="iacts"><button class="btn btn-red btn-sm" data-del-post="${p.id}">✕</button></span>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-del-post]').forEach(b => {
+      b.addEventListener('click', async () => {
+        if(!confirm('Удалить этот пост?')) return;
+        try { await api('/api/admin/posts/' + b.dataset.delPost, { method: 'DELETE' }); loadModeration(); loadStats(); toast('Пост удалён'); }
+        catch(e){ toast(e.message, true); }
+      });
+    });
+  } catch(e){ el.innerHTML = '<div class="empty">Ошибка: ' + escapeAttr(e.message) + '</div>'; }
+}
+
+async function loadGhFiles(){
+  const el = document.getElementById('ghFilesList');
+  try {
+    const data = await api('/api/admin/github/list?path=data/updates');
+    const files = data.files || [];
+    if(!files.length){ el.innerHTML = '<div class="empty">Файлов нет.</div>'; return; }
+    el.innerHTML = files.map(f => `
+      <div class="item-row">
+        <span class="iid">${escapeAttr(f.name)}</span>
+        <span class="ititle">${f.size} байт</span>
+        <span class="iacts"><button class="btn btn-ghost btn-sm" data-gh-file="${escapeAttr(f.path)}">✎ Редактировать</button></span>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-gh-file]').forEach(b => {
+      b.addEventListener('click', () => openGhFile(b.dataset.ghFile));
+    });
+  } catch(e){ el.innerHTML = '<div class="empty">Ошибка загрузки: ' + escapeAttr(e.message) + '</div>'; }
+}
+
+async function openGhFile(path){
+  try {
+    const data = await api('/api/admin/github/file?path=' + encodeURIComponent(path));
+    currentGhPath = path;
+    currentGhSha = data.sha;
+    document.getElementById('ghEditPath').textContent = path;
+    document.getElementById('ghEditorContent').value = data.content;
+    document.getElementById('ghEditor').style.display = 'block';
+    document.getElementById('ghCommitMsg').value = 'Update ' + path;
+  } catch(e){ toast(e.message, true); }
+}
+
+// === BB-code ===
+function parseAttrs(str){
+  const obj = {}; const re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/g; let m;
+  while((m = re.exec(str)) !== null) obj[m[1]] = m[2] !== undefined ? m[2] : (m[3] !== undefined ? m[3] : m[4]);
+  return obj;
+}
+function bbcodeToJson(bb){
+  const um = bb.match(/\[update\s+([^\]]+)\]([\s\S]*?)\[\/update\]/);
+  if(!um) throw new Error('Не найден [update ...]');
+  const attrs = parseAttrs(um[1]); const body = um[2];
+  const sm = body.match(/\[summary\]([\s\S]*?)\[\/summary\]/);
+  const items = []; const itemRe = /\[item\s+([^\]]+)\]([\s\S]*?)\[\/item\]/g; let im;
+  while((im = itemRe.exec(body)) !== null){
+    const ia = parseAttrs(im[1]); const ib = im[2];
+    const dm = ib.match(/\[desc\]([\s\S]*?)\[\/desc\]/);
+    const diffs = []; const diffRe = /\[diff\s+([^\]]+)\]/g; let df;
+    while((df = diffRe.exec(ib)) !== null) diffs.push(parseAttrs(df[1]));
+    items.push({ id: ia.id||'', title: ia.title||'', type: ia.type||'change', category: ia.category||'other', desc: dm?dm[1].trim():'', diffs });
+  }
+  return { id: attrs.id||'', date: attrs.date||'', title: attrs.title||'', summary: sm?sm[1].trim():'', items };
+}
+function jsonToBbcode(j){
+  let out = `[update id="${j.id||''}" date="${j.date||''}" title="${j.title||''}"]\n`;
+  if(j.summary) out += `[summary]${j.summary}[/summary]\n\n`;
+  (j.items||[]).forEach(it => {
+    out += `[item id="${it.id||''}" title="${it.title||''}" type="${it.type||'change'}" category="${it.category||'other'}"]\n`;
+    if(it.desc) out += `[desc]${it.desc}[/desc]\n`;
+    (it.diffs||[]).forEach(d => { out += `[diff field="${d.field||''}" old="${d.old||''}" new="${d.new||''}"]\n`; });
+    out += '[/item]\n\n';
+  });
+  return out + '[/update]';
+}
+
+document.getElementById('ghSave').addEventListener('click', async () => {
+  if(!currentGhPath) return;
+  const content = document.getElementById('ghEditorContent').value;
+  const message = document.getElementById('ghCommitMsg').value || 'Update via admin';
+  try {
+    await api('/api/admin/github/file', {
+      method: 'POST',
+      body: JSON.stringify({ path: currentGhPath, content, message, sha: currentGhSha })
+    });
+    toast('Сохранено в GitHub');
+    loadGhFiles();
+  } catch(e){ toast(e.message, true); }
+});
+
+document.getElementById('ghCancel').addEventListener('click', () => {
+  document.getElementById('ghEditor').style.display = 'none';
+  currentGhPath = null; currentGhSha = null;
+});
+
+document.getElementById('ghNewFile').addEventListener('click', () => {
+  const name = prompt('Имя нового файла (например, 2026-10-28.json):');
+  if(!name) return;
+  currentGhPath = 'data/updates/' + name;
+  currentGhSha = null;
+  document.getElementById('ghEditPath').textContent = currentGhPath;
+  document.getElementById('ghEditorContent').value = '{\n  "id": "' + name.replace('.json', '') + '",\n  "date": "' + name.replace('.json', '') + '",\n  "title": "Обновление",\n  "summary": "",\n  "items": []\n}';
+  document.getElementById('ghCommitMsg').value = 'Create ' + name;
+  document.getElementById('ghEditor').style.display = 'block';
+});
+
+async function loadConfig(){
+  try {
+    const data = await api('/api/admin/config');
+    const s = data.sections || {};
+    document.getElementById('sec-updates').checked = s.updates !== false;
+    document.getElementById('sec-news').checked = s.news !== false;
+    document.getElementById('sec-community').checked = s.community !== false;
+    document.getElementById('sec-moderatorForm').checked = s.moderatorForm === true;
+  } catch(e){}
+}
+
+document.getElementById('saveSections').addEventListener('click', async () => {
+  const sections = {
+    updates: document.getElementById('sec-updates').checked,
+    news: document.getElementById('sec-news').checked,
+    community: document.getElementById('sec-community').checked,
+    moderatorForm: document.getElementById('sec-moderatorForm').checked
+  };
+  try {
+    await api('/api/admin/config', { method: 'POST', body: JSON.stringify({ sections }) });
+    toast('Разделы сохранены');
+  } catch(e){ toast(e.message, true); }
+});
+
+async function loadModApps(){
+  const el = document.getElementById('modAppsList');
+  try {
+    const data = await api('/api/admin/moderator/applications');
+    const apps = data.apps || [];
+    if(!apps.length){ el.innerHTML = '<div class="empty">Заявок нет.</div>'; return; }
+    el.innerHTML = apps.map(a => `
+      <div class="item-row">
+        <span class="iid">${escapeAttr(a.nickname)}</span>
+        <span class="ititle">${escapeAttr(a.tg)} · ${a.created_at ? new Date(a.created_at).toLocaleString('ru-RU') : ''}</span>
+        <span class="iacts"><button class="btn btn-red btn-sm" data-del-app="${a.id}">✕</button></span>
+      </div>
+    `).join('');
+    el.querySelectorAll('[data-del-app]').forEach(b => {
+      b.addEventListener('click', async () => {
+        if(!confirm('Удалить заявку?')) return;
+        try { await api('/api/admin/moderator/applications/' + b.dataset.delApp, { method: 'DELETE' }); loadModApps(); loadStats(); toast('Удалено'); }
+        catch(e){ toast(e.message, true); }
+      });
+    });
+  } catch(e){ el.innerHTML = '<div class="empty">Ошибка: ' + escapeAttr(e.message) + '</div>'; }
+}
+
+async function loadRoles(){
+  const el = document.getElementById('rolesList');
+  try {
+    const data = await api('/api/admin/roles');
+    const roles = data.roles || [];
+    if(!roles.length){ el.innerHTML = '<div class="empty">Ролей нет.</div>'; return; }
+    el.innerHTML = roles.map(r => `
+      <div class="item-row">
+        <span class="iid">${r.tg_id}</span>
+        <span class="ititle">${r.role}</span>
+      </div>
+    `).join('');
+  } catch(e){ 
+    el.innerHTML = '<div class="empty" style="color:var(--red)">Братан, у тебя нет прав для просмотра ролей.</div>'; 
+  }
+}
+
+document.getElementById('saveRole').addEventListener('click', async () => {
+  const tg_id = document.getElementById('roleTgId').value.trim();
+  const role = document.getElementById('roleSelect').value;
+  if(!tg_id) return toast('Введите Telegram ID', true);
+  try {
+    await api('/api/admin/roles', { method: 'POST', body: JSON.stringify({ tg_id: Number(tg_id), role }) });
+    toast('Роль сохранена');
+    loadRoles();
+  } catch(e){ /* Ошибка 403 уже обработана глобально */ }
+});
+
+document.getElementById('genPrompt').addEventListener('click', () => {
+  const date = document.getElementById('aiDate').value || '2026-10-28';
+  const title = document.getElementById('aiTitle').value || ('Обновление от ' + date);
+  const summary = document.getElementById('aiSummary').value || '';
+  const prompt = `Ты — редактор сайта Arizona Faraway — 26. Напиши JSON для обновления от ${date} с заголовком "${title}".
+Краткое описание: ${summary}
+
+Формат JSON:
+{
+  "id": "${date}",
+  "date": "${date}",
+  "title": "${title}",
+  "summary": "...",
+  "items": [
+    {
+      "id": "уникальный_id",
+      "title": "Название изменения",
+      "type": "nerf|buff|fix|add|change",
+      "category": "bonus|type|text|value|transfer|accessory|other",
+      "desc": "Описание",
+      "diffs": [{"field": "Поле", "old": "Было", "new": "Стало"}]
+    }
+  ]
+}
+Используй только реальные данные. Не добавляй лишнего.`;
+  document.getElementById('aiPrompt').value = prompt;
+});
+
+document.getElementById('copyPrompt').addEventListener('click', async () => {
+  const text = document.getElementById('aiPrompt').value;
+  if(!text) return;
+  try { await navigator.clipboard.writeText(text); toast('Скопировано'); }
+  catch { toast('Не удалось', true); }
+});
+
+document.getElementById('downloadJson').addEventListener('click', () => {
+  const payload = { meta: { version: "1", updated: new Date().toISOString(), source: "https://t.me/arizona_faraway26" }, items };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'updates.json'; a.click();
+  URL.revokeObjectURL(url);
+  toast('Скачано. Положи в data/updates.json');
+});
+
+document.getElementById('copyJson').addEventListener('click', async () => {
+  const payload = { meta: { version: "1", updated: new Date().toISOString() }, items };
+  try { await navigator.clipboard.writeText(JSON.stringify(payload, null, 2)); toast('JSON скопирован'); }
+  catch { toast('Не удалось скопировать', true); }
+});
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  const target = document.getElementById('tab-' + tab.dataset.tab);
+  if(target) target.classList.add('active');
+});
+
+function escapeAttr(s){
+  return String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+</script>
+
+<script src="theme.js"></script>
+</body>
+</html>
