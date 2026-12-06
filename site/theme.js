@@ -452,3 +452,82 @@
       }
     }).catch(e => console.log('Version error:', e));
 })();
+
+(function initWinterTheme() {
+  // Создаем canvas-элементы динамически, чтобы не менять HTML
+  const fallCanvas = document.createElement('canvas');
+  fallCanvas.id = 'snowFall';
+  fallCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.7;';
+  document.body.appendChild(fallCanvas);
+
+  const cursorCanvas = document.createElement('canvas');
+  cursorCanvas.id = 'snowCursor';
+  cursorCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;opacity:.5;';
+  document.body.appendChild(cursorCanvas);
+
+  // --- 1. ПАДАЮЩИЙ СНЕГ (Сзади) ---
+  const ctxF = fallCanvas.getContext('2d');
+  let W, H;
+  function resize() { W = fallCanvas.width = innerWidth; H = fallCanvas.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  const flakes = [];
+  const COUNT = Math.min(90, Math.floor(innerWidth / 16));
+  for (let i = 0; i < COUNT; i++) {
+    flakes.push({
+      x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2,
+      vy: 0.3 + Math.random() * 0.55, vx: (Math.random() - 0.5) * 0.25, alpha: 0.3 + Math.random() * 0.4,
+      sway: Math.random() * Math.PI * 2, swaySpeed: 0.004 + Math.random() * 0.008
+    });
+  }
+  (function tickFall() {
+    ctxF.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.vy; f.sway += f.swaySpeed; f.x += f.vx + Math.sin(f.sway) * 0.35;
+      if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+      if (f.x > W + 5) f.x = -5;
+      if (f.x < -5) f.x = W + 5;
+      ctxF.beginPath(); ctxF.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctxF.fillStyle = `rgba(220,240,255,${f.alpha})`; ctxF.fill();
+    }
+    requestAnimationFrame(tickFall);
+  })();
+
+  // --- 2. КУРСОРНЫЕ СНЕЖИНКИ (Спереди) ---
+  const ctxC = cursorCanvas.getContext('2d');
+  function resizeC() { cursorCanvas.width = innerWidth; cursorCanvas.height = innerHeight; }
+  resizeC(); window.addEventListener('resize', resizeC);
+
+  const particles = [];
+  document.addEventListener('mousemove', e => {
+    if (particles.length >= 70) return;
+    for (let i = 0; i < 2; i++) {
+      particles.push({
+        x: e.clientX + (Math.random() - 0.5) * 18, y: e.clientY + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25 + 0.1,
+        size: 2 + Math.random() * 2.5, life: 1, decay: 0.022 + Math.random() * 0.018, rot: Math.random() * Math.PI
+      });
+    }
+  });
+
+  function drawFlake(x, y, size, alpha, rot) {
+    ctxC.save(); ctxC.translate(x, y); ctxC.rotate(rot);
+    ctxC.strokeStyle = `rgba(220,240,255,${alpha})`; ctxC.lineWidth = 0.8; ctxC.lineCap = 'round';
+    for (let i = 0; i < 6; i++) {
+      ctxC.rotate(Math.PI / 3); ctxC.beginPath(); ctxC.moveTo(0, 0); ctxC.lineTo(0, -size); ctxC.stroke();
+      ctxC.beginPath(); ctxC.moveTo(0, -size * 0.6); ctxC.lineTo(-size * 0.3, -size * 0.85); ctxC.moveTo(0, -size * 0.6); ctxC.lineTo(size * 0.3, -size * 0.85); ctxC.stroke();
+    }
+    ctxC.restore();
+  }
+
+  (function tickCursor() {
+    ctxC.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.life -= p.decay; p.rot += 0.01;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      drawFlake(p.x, p.y, p.size, p.life * 0.9, p.rot);
+    }
+    requestAnimationFrame(tickCursor);
+  })();
+})();
