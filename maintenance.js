@@ -54,35 +54,39 @@
       document.addEventListener('DOMContentLoaded', function () { showAdminBar(reason); });
       return;
     }
+    
     var bar = document.createElement('div');
     bar.id = 'azfw-admin-bar';
     bar.className = 'azfw-admin-bar';
-    bar.innerHTML =
-      '<span class="azfw-admin-bar-ico">⚠️</span>' +
-      '<span class="azfw-admin-bar-txt"><b>Тех. обслуживание включено.</b> ' +
-      (reason ? escapeHtml(reason) + ' ' : '') +
-      'Ты видишь сайт как администратор.</span>' +
-      '<a class="azfw-admin-bar-btn" href="admin.html">Управление</a>';
+    bar.innerHTML = 
+      '<span class="azfw-admin-bar-ico">🚨</span>' +
+      '<span class="azfw-admin-bar-txt"><b>ВНИМАНИЕ! ТЕХ.РЕЖИМ ВКЛЮЧЕН.</b> ' +
+      'Обычные посетители видят заглушку. Вы видите сайт как администратор.</span>' +
+      '<a class="azfw-admin-bar-btn" href="admin.html">В админку</a>';
+      
     document.body.insertBefore(bar, document.body.firstChild);
+    
+    // Сдвигаем сайт вниз, чтобы плашка не перекрывала меню
     document.documentElement.style.scrollPaddingTop = '60px';
     
     if (!document.getElementById('azfw-admin-bar-style')) {
       var style = document.createElement('style');
       style.id = 'azfw-admin-bar-style';
       style.textContent =
-        '.azfw-admin-bar{position:fixed;top:0;left:0;right:0;z-index:9000;' +
-        'display:flex;align-items:center;gap:12px;padding:10px 20px;' +
-        'background:linear-gradient(90deg,rgba(251,191,36,.22),rgba(248,113,113,.22));' +
-        'border-bottom:1px solid rgba(251,191,36,.5);color:#fbbf24;' +
-        'font-size:13px;font-weight:600;backdrop-filter:blur(12px);' +
+        '.azfw-admin-bar{position:fixed;top:0;left:0;right:0;z-index:999999;' +
+        'display:flex;align-items:center;gap:12px;padding:12px 20px;' +
+        'background:linear-gradient(90deg, #ef4444, #b91c1c);' + // Ярко-красный
+        'border-bottom:2px solid #fca5a5;color:#fff;' +
+        'font-size:14px;font-weight:600;' +
         'font-family:Inter,system-ui,sans-serif;' +
-        'box-shadow:0 4px 20px rgba(0,0,0,.4);}' +
-        '.azfw-admin-bar-ico{font-size:16px;}' +
+        'box-shadow:0 4px 20px rgba(0,0,0,0.5);}' +
+        '.azfw-admin-bar-ico{font-size:20px;animation:pulse-alert 1s infinite alternate;}' +
+        '@keyframes pulse-alert { from { transform: scale(1); } to { transform: scale(1.2); } }' +
         '.azfw-admin-bar-txt{flex:1;line-height:1.4;}' +
-        '.azfw-admin-bar-btn{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.5);' +
-        'color:#fbbf24;padding:5px 14px;border-radius:8px;font-size:12px;font-weight:700;' +
-        'text-decoration:none;transition:.2s;white-space:nowrap;}' +
-        '.azfw-admin-bar-btn:hover{background:rgba(251,191,36,.3);}';
+        '.azfw-admin-bar-btn{background:#fff;border:none;' +
+        'color:#b91c1c;padding:6px 16px;border-radius:6px;font-size:13px;font-weight:800;' +
+        'text-decoration:none;transition:.2s;white-space:nowrap;cursor:pointer;}' +
+        '.azfw-admin-bar-btn:hover{background:#fecaca;}';
       document.head.appendChild(style);
     }
   }
