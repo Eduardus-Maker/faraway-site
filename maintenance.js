@@ -1,34 +1,41 @@
 /* ============================================================
    guard.js (maintenance.js) — Arizona Faraway — 26
-   Техрежим + Баннеры
+   Техрежим + Баннеры (БЕЗ КЭША)
    ============================================================ */
 (function () {
   'use strict';
 
   var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
-  var isMaintPage = location.pathname.includes('maintenance.html');
-
-  // ==========================================
-  // 1. СИСТЕМА ТЕХ.РЕЖИМА
-  // ==========================================
   
-  // Если мы УЖЕ на заглушке — стоп, никаких редиректов! (Защита от петли)
-  if (isMaintPage) return;
+  // Защита от петли (если мы уже на заглушке)
+  if (location.pathname.includes('maintenance.html')) return;
 
+  // Проверка, админ ли это
   var isAdmin = localStorage.getItem('azfw26_admin_token') !== null;
 
   if (isAdmin) {
-    // Админ: показываем плашку сверху и НЕ редиректим
     showAdminBar();
+    // Админам всё равно нужно проверить баннер
+    checkBanner();
   } else {
-    // Обычный юзер: проверяем, включен ли тех.режим
-    fetch(API_BASE + '/api/site?t=' + Date.now(), { cache: 'no-cache' })
+    // Обычным юзерам — проверяем тех.режим
+    fetch(API_BASE + '/api/site?t=' + Date.now(), { 
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    })
       .then(r => r.json())
       .then(data => {
-        if (data && data.maintenance) {
+        // Если в базе тех.режим = true -> кидаем на заглушку
+        if (data && data.maintenance === true) {
           window.location.replace('maintenance.html');
+        } else {
+          // Если тех.режим выключен -> проверяем баннер
+          checkBanner();
         }
-      }).catch(() => {});
+      }).catch((e) => { 
+          console.error("Ошибка проверки тех.режима", e);
+          checkBanner(); // Если API упал, всё равно показываем баннер
+      });
   }
 
   function showAdminBar() {
@@ -41,23 +48,24 @@
     document.body.style.marginTop = '40px';
   }
 
-  // ==========================================
-  // 2. ГЛОБАЛЬНЫЙ БАННЕР
-  // ==========================================
-  setTimeout(() => {
-    fetch(API_BASE + '/api/site/banner?t=' + Date.now(), { cache: 'no-cache' })
+  function checkBanner() {
+    fetch(API_BASE + '/api/site/banner?t=' + Date.now(), { 
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' }
+    })
       .then(r => r.json())
       .then(data => {
         if (!data || !data.active) return;
         
-        // Проверка кулдауна
         var lastSeen = localStorage.getItem('azfw_last_banner_time');
         var cooldownMs = (data.cooldown || 30) * 60 * 1000;
+        
+        // Если время кулдауна еще не прошло - не показываем
         if (lastSeen && (Date.now() - parseInt(lastSeen) < cooldownMs)) return;
 
         showBanner(data);
       }).catch(() => {});
-  }, 1000); // Небольшая задержка, чтобы не мешать загрузке сайта
+  }
 
   function showBanner(data) {
     if (document.getElementById('azfw-global-banner')) return;
