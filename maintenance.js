@@ -134,13 +134,12 @@
   // ==========================================
   // 3. ПРОВЕРКА ТЕХ.РЕЖИМА
   // ==========================================
-  function fetchState() {
+    function fetchState() {
     var now = Date.now();
     if (_cache && now - _cacheAt < CACHE_TTL) return Promise.resolve(_cache);
 
     return fetch(STATUS_API + '?t=' + now, { 
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache' }
+        cache: 'no-store' // Этого достаточно для обхода кэша
     })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
