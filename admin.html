@@ -325,6 +325,26 @@ button { cursor: pointer; }
     </div>
   </section>
 
+      <article class="panel">
+        <h2><span class="ico">📢</span>Глобальный Баннер на сайте</h2>
+        <p class="hint">Всплывающее окно с размытием. Показывается раз в N минут.</p>
+        
+        <div class="formgrid">
+          <div class="field"><label>Заголовок</label><input id="bannerTitle" placeholder="Например: Важное объявление!"></div>
+          <div class="field"><label>Картинка (URL, необязательно)</label><input id="bannerImage" placeholder="https://..."></div>
+          <div class="field full"><label>Текст баннера</label><textarea id="bannerText" style="min-height:80px"></textarea></div>
+          
+          <div class="field"><label>Показывать раз в (минут)</label><input type="number" id="bannerCooldown" value="30"></div>
+          <div class="field"><label>Задержка закрытия (сек)</label><input type="number" id="bannerDelay" value="5"></div>
+          
+          <div class="field full" style="flex-direction:row; align-items:center; gap:10px;">
+            <input type="checkbox" id="bannerActive" style="width:auto; cursor:pointer;">
+            <label for="bannerActive" style="cursor:pointer; margin:0;">Включить баннер на сайте</label>
+          </div>
+        </div>
+        <button class="btn primary" id="saveBanner">💾 Сохранить баннер</button>
+      </article>
+
   <!-- MODERATORS -->
   <section class="view" id="view-moderators">
     <div class="grid">
@@ -1014,6 +1034,33 @@ $('nav').addEventListener('click', e => {
   if (!b) return;
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === b));
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + b.dataset.view));
+});
+
+async function loadBanner() {
+  try {
+    const d = await api('/api/site/banner'); 
+    document.getElementById('bannerTitle').value = d.title || '';
+    document.getElementById('bannerText').value = d.text || '';
+    document.getElementById('bannerImage').value = d.image || '';
+    document.getElementById('bannerCooldown').value = d.cooldown || 30;
+    document.getElementById('bannerDelay').value = d.delay || 5;
+    document.getElementById('bannerActive').checked = d.active || false;
+  } catch(e) { console.error('Ошибка загрузки баннера', e); }
+}
+
+document.getElementById('saveBanner')?.addEventListener('click', async () => {
+  const data = {
+    title: document.getElementById('bannerTitle').value.trim(),
+    text: document.getElementById('bannerText').value.trim(),
+    image: document.getElementById('bannerImage').value.trim(),
+    cooldown: Number(document.getElementById('bannerCooldown').value) || 30,
+    delay: Number(document.getElementById('bannerDelay').value) || 5,
+    active: document.getElementById('bannerActive').checked
+  };
+  try {
+    await api('/api/admin/site/banner', { method: 'POST', body: JSON.stringify(data) });
+    toast('Баннер сохранен!');
+  } catch(e) { toast(e.message, true); }
 });
 
 </script>

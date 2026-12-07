@@ -1,184 +1,138 @@
 /* ============================================================
-   maintenance.js — Arizona Faraway — 26
-   Читает статус сайта с Cloudflare Worker.
+   guard.js (maintenance.js) — Arizona Faraway — 26
+   Система тех.режима и глобальных баннеров.
    ============================================================ */
 (function () {
   'use strict';
 
-  var SESSION_KEY = 'azfw26_admin_session';
-  
-  // ⚠️ ВОТ ЗДЕСЬ МЫ УКАЗАЛИ ПРЯМОЙ АДРЕС API
   var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
-  var STATUS_API = API_BASE + '/api/site';
-  
-  var CACHE_TTL = 30 * 1000;
+  var isAdminPage = /admin\.html?$/.test(location.pathname);
+  var isMaintPage = /maintenance\.html?$/.test(location.pathname);
 
-  var _cache = null;
-  var _cacheAt = 0;
+  // ==========================================
+  // 1. ПРОВЕРКА ТЕХ.РЕЖИМА
+  // ==========================================
+  function checkMaintenance() {
+    if (isAdminPage || isMaintPage) return;
 
-  function getSession() {
-    try {
-      var raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) {
-        if (localStorage.getItem('azfw26_admin_token')) return { via: 'jwt' };
-        return null;
-      }
-      var s = JSON.parse(raw);
-      if (!s || !s.expires) return null;
-      if (s.expires < Date.now()) {
-        try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-        return null;
-      }
-      return s;
-    } catch (e) { return null; }
+    fetch(API_BASE + '/api/site?t=' + Date.now(), { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.maintenance) return;
+
+        // Проверяем, админ ли это
+        var isAdmin = localStorage.getItem('azfw26_admin_token') !== null;
+
+        if (isAdmin) {
+          // Админ: показываем красную плашку
+          showAdminBar();
+        } else {
+          // Обычный юзер: жесткий редирект
+          window.location.href = 'maintenance.html';
+        }
+      })
+      .catch(() => { /* Если API упал, не трогаем сайт */ });
   }
 
-  function isAdmin() {
-    if (getSession()) return true;
-    try { if (localStorage.getItem('azfw26_admin_token')) return true; } catch (e) {}
-    return false;
-  }
-
-  function isMaintenancePage() {
-    var p = location.pathname;
-    return /maintenance\.html?$/.test(p) || /\/maintenance\/?$/.test(p);
-  }
-  function isAdminPage() {
-    var p = location.pathname;
-    return /admin\.html?$/.test(p) || /\/admin\/?$/.test(p);
-  }
-
-  function showAdminBar(reason) {
+  function showAdminBar() {
     if (document.getElementById('azfw-admin-bar')) return;
-    if (!document.body) {
-      document.addEventListener('DOMContentLoaded', function () { showAdminBar(reason); });
-      return;
-    }
     
     var bar = document.createElement('div');
     bar.id = 'azfw-admin-bar';
-    bar.className = 'azfw-admin-bar';
-    bar.innerHTML = 
-      '<span class="azfw-admin-bar-ico">🚨</span>' +
-      '<span class="azfw-admin-bar-txt"><b>ВНИМАНИЕ! ТЕХ.РЕЖИМ ВКЛЮЧЕН.</b> ' +
-      'Обычные посетители видят заглушку. Вы видите сайт как администратор.</span>' +
-      '<a class="azfw-admin-bar-btn" href="admin.html">В админку</a>';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:linear-gradient(90deg, #ef4444, #b91c1c);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-size:14px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.5);';
+    bar.innerHTML = '🚨 <span style="margin:0 10px">ВНИМАНИЕ: ВКЛЮЧЕН ТЕХ.РЕЖИМ! Обычные пользователи видят заглушку.</span> <a href="admin.html" style="background:#fff;color:#b91c1c;padding:4px 10px;border-radius:5px;text-decoration:none;">В админку</a>';
+    
+    document.body.prepend(bar);
+    document.body.style.marginTop = '50px'; // Сдвигаем контент
+  }
+
+  // ==========================================
+  // 2. ГЛОБАЛЬНЫЙ БАННЕР
+  // ==========================================
+  function checkBanner() {
+    if (isAdminPage || isMaintPage) return;
+
+    // Проверяем кулдаун (когда пользователь последний раз видел баннер)
+    var lastSeen = localStorage.getItem('azfw_last_banner_time');
+    var now = Date.now();
+
+    fetch(API_BASE + '/api/site/banner?t=' + Date.now(), { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data || !data.active) return;
+        
+        var cooldownMs = (data.cooldown || 30) * 60 * 1000;
+        if (lastSeen && (now - parseInt(lastSeen) < cooldownMs)) {
+          return; // Еще рано показывать
+        }
+
+        showBanner(data);
+      }).catch(() => {});
+  }
+
+  function showBanner(data) {
+    if (document.getElementById('azfw-global-banner')) return;
+
+    var delay = data.delay || 5; // Секунд до закрытия
+    var overlay = document.createElement('div');
+    overlay.id = 'azfw-global-banner';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,0.6);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity 0.3s;';
+
+    var content = `
+      <div style="background:#121622;border:1px solid #293146;border-radius:20px;max-width:500px;width:100%;padding:30px;text-align:center;position:relative;box-shadow:0 20px 50px rgba(0,0,0,0.8);transform:scale(0.9);transition:transform 0.3s;font-family:'Inter',sans-serif;">
+        <button id="azfw-banner-close" style="position:absolute;top:15px;right:15px;background:none;border:none;color:#929bb2;font-size:24px;cursor:not-allowed;opacity:0.5;" disabled>×</button>
+        ${data.image ? `<img src="${data.image}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:20px;">` : ''}
+        <h2 style="color:#eef2ff;margin:0 0 10px;font-size:22px;">${data.title || 'Объявление'}</h2>
+        <p style="color:#929bb2;margin:0;font-size:15px;line-height:1.5;">${data.text || ''}</p>
+        <div id="azfw-banner-timer" style="margin-top:20px;font-size:12px;color:#8b7cff;font-weight:bold;">Закрыть можно через ${delay} сек.</div>
+      </div>
+    `;
+
+    overlay.innerHTML = content;
+    document.body.appendChild(overlay);
+
+    // Плавное появление
+    setTimeout(() => {
+      overlay.style.opacity = '1';
+      overlay.querySelector('div').style.transform = 'scale(1)';
+    }, 10);
+
+    // Таймер на закрытие
+    var closeBtn = document.getElementById('azfw-banner-close');
+    var timerText = document.getElementById('azfw-banner-timer');
+    var timeLeft = delay;
+
+    var timerInterval = setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        closeBtn.disabled = false;
+        closeBtn.style.cursor = 'pointer';
+        closeBtn.style.opacity = '1';
+        timerText.style.display = 'none';
+      } else {
+        timerText.textContent = `Закрыть можно через ${timeLeft} сек.`;
+      }
+    }, 1000);
+
+    // Закрытие
+    closeBtn.addEventListener('click', () => {
+      if (closeBtn.disabled) return;
       
-    document.body.insertBefore(bar, document.body.firstChild);
-    
-    // Сдвигаем сайт вниз, чтобы плашка не перекрывала меню
-    document.documentElement.style.scrollPaddingTop = '60px';
-    
-    if (!document.getElementById('azfw-admin-bar-style')) {
-      var style = document.createElement('style');
-      style.id = 'azfw-admin-bar-style';
-      style.textContent =
-        '.azfw-admin-bar{position:fixed;top:0;left:0;right:0;z-index:999999;' +
-        'display:flex;align-items:center;gap:12px;padding:12px 20px;' +
-        'background:linear-gradient(90deg, #ef4444, #b91c1c);' + // Ярко-красный
-        'border-bottom:2px solid #fca5a5;color:#fff;' +
-        'font-size:14px;font-weight:600;' +
-        'font-family:Inter,system-ui,sans-serif;' +
-        'box-shadow:0 4px 20px rgba(0,0,0,0.5);}' +
-        '.azfw-admin-bar-ico{font-size:20px;animation:pulse-alert 1s infinite alternate;}' +
-        '@keyframes pulse-alert { from { transform: scale(1); } to { transform: scale(1.2); } }' +
-        '.azfw-admin-bar-txt{flex:1;line-height:1.4;}' +
-        '.azfw-admin-bar-btn{background:#fff;border:none;' +
-        'color:#b91c1c;padding:6px 16px;border-radius:6px;font-size:13px;font-weight:800;' +
-        'text-decoration:none;transition:.2s;white-space:nowrap;cursor:pointer;}' +
-        '.azfw-admin-bar-btn:hover{background:#fecaca;}';
-      document.head.appendChild(style);
-    }
-  }
+      overlay.style.opacity = '0';
+      overlay.querySelector('div').style.transform = 'scale(0.9)';
+      
+      // Записываем время просмотра в localStorage
+      localStorage.setItem('azfw_last_banner_time', Date.now().toString());
 
-  function hideAdminBar() {
-    var b = document.getElementById('azfw-admin-bar');
-    if (b) b.remove();
-    document.documentElement.style.scrollPaddingTop = '';
-  }
-
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+      setTimeout(() => overlay.remove(), 300);
     });
   }
 
-  function parseState(state) {
-    var maintenance = false;
-    var info = {};
-    if (!state) return { maintenance: false, info: {} };
-    if (state.maintenance === true) { maintenance = true; info = state; }
-    else if (state.maintenance && typeof state.maintenance === 'object') {
-      maintenance = !!state.maintenance.enabled;
-      info = state.maintenance;
-    }
-    return { maintenance: maintenance, info: info };
-  }
+  // Запуск после загрузки страницы
+  window.addEventListener('DOMContentLoaded', () => {
+    checkMaintenance();
+    checkBanner();
+  });
 
-  function apply(state) {
-    var parsed = parseState(state);
-    var isAdminUser = isAdmin();
-    var onMaint = isMaintenancePage();
-    var onAdmin = isAdminPage();
-
-    // Если мы в админке, нас не редиректим
-    if (onAdmin) {
-      if (parsed.maintenance && isAdminUser) showAdminBar(parsed.info.message);
-      return;
-    }
-
-    // ГЛАВНЫЙ РЕДИРЕКТ: Если техрежим ВКЛ, мы не админ и мы не на странице заглушки
-    if (parsed.maintenance && !onMaint && !isAdminUser) {
-      try { sessionStorage.setItem('azfw26_maint_from', location.pathname); } catch (e) {}
-      location.replace('maintenance.html');
-      return;
-    }
-
-    // Если техрежим ВЫКЛ, но мы на странице заглушки -> кидаем на главную
-    if (!parsed.maintenance && onMaint && !isAdminUser) {
-      location.replace('index.html');
-      return;
-    }
-
-    // Для админа показываем желтую плашку сверху
-    if (parsed.maintenance && isAdminUser && !onMaint) {
-      showAdminBar(parsed.info.message);
-    } else {
-      hideAdminBar();
-    }
-  }
-
-  function fetchState() {
-    var now = Date.now();
-    if (_cache && now - _cacheAt < CACHE_TTL) return Promise.resolve(_cache);
-
-    // Стучимся напрямую к API Воркера
-    return fetch(STATUS_API + '?t=' + now, { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (data) {
-          _cache = data; _cacheAt = now;
-          return data;
-        }
-        return null;
-      })
-      .catch(function () { return null; });
-  }
-
-  function check() {
-    fetchState().then(apply).catch(function () { apply(null); });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', check);
-  } else {
-    check();
-  }
-
-  setInterval(function () { _cacheAt = 0; check(); }, 60000);
-
-  window.AZFWMaintenance = {
-    refresh: function () { _cacheAt = 0; return check(); },
-    get: function () { return _cache; }
-  };
 })();
