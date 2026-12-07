@@ -1,14 +1,16 @@
 /* ============================================================
    maintenance.js — Arizona Faraway — 26
-   Читает статус сайта с Worker'а (/api/site).
-   Fallback: data/status.json, если Worker недоступен.
+   Читает статус сайта с Cloudflare Worker.
    ============================================================ */
 (function () {
   'use strict';
 
   var SESSION_KEY = 'azfw26_admin_session';
-  var STATUS_API = '/api/site';
-  var STATUS_FALLBACK = 'data/status.json';
+  
+  // ⚠️ ВОТ ЗДЕСЬ МЫ УКАЗАЛИ ПРЯМОЙ АДРЕС API
+  var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
+  var STATUS_API = API_BASE + '/api/site';
+  
   var CACHE_TTL = 30 * 1000;
 
   var _cache = null;
@@ -18,7 +20,6 @@
     try {
       var raw = localStorage.getItem(SESSION_KEY);
       if (!raw) {
-        // сессия админа из admin.html (JWT) тоже считается
         if (localStorage.getItem('azfw26_admin_token')) return { via: 'jwt' };
         return null;
       }
@@ -34,7 +35,6 @@
 
   function isAdmin() {
     if (getSession()) return true;
-    // если есть JWT-токен из новой админки — считаем админом
     try { if (localStorage.getItem('azfw26_admin_token')) return true; } catch (e) {}
     return false;
   }
@@ -65,6 +65,7 @@
       '<a class="azfw-admin-bar-btn" href="admin.html">Управление</a>';
     document.body.insertBefore(bar, document.body.firstChild);
     document.documentElement.style.scrollPaddingTop = '60px';
+    
     if (!document.getElementById('azfw-admin-bar-style')) {
       var style = document.createElement('style');
       style.id = 'azfw-admin-bar-style';
@@ -116,22 +117,26 @@
     var onMaint = isMaintenancePage();
     var onAdmin = isAdminPage();
 
+    // Если мы в админке, нас не редиректим
     if (onAdmin) {
       if (parsed.maintenance && isAdminUser) showAdminBar(parsed.info.message);
       return;
     }
 
+    // ГЛАВНЫЙ РЕДИРЕКТ: Если техрежим ВКЛ, мы не админ и мы не на странице заглушки
     if (parsed.maintenance && !onMaint && !isAdminUser) {
       try { sessionStorage.setItem('azfw26_maint_from', location.pathname); } catch (e) {}
       location.replace('maintenance.html');
       return;
     }
 
+    // Если техрежим ВЫКЛ, но мы на странице заглушки -> кидаем на главную
     if (!parsed.maintenance && onMaint && !isAdminUser) {
       location.replace('index.html');
       return;
     }
 
+    // Для админа показываем желтую плашку сверху
     if (parsed.maintenance && isAdminUser && !onMaint) {
       showAdminBar(parsed.info.message);
     } else {
@@ -143,6 +148,7 @@
     var now = Date.now();
     if (_cache && now - _cacheAt < CACHE_TTL) return Promise.resolve(_cache);
 
+    // Стучимся напрямую к API Воркера
     return fetch(STATUS_API + '?t=' + now, { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
@@ -150,15 +156,9 @@
           _cache = data; _cacheAt = now;
           return data;
         }
-        return fetch(STATUS_FALLBACK + '?t=' + now, { cache: 'no-cache' })
-          .then(function (r2) { return r2.ok ? r2.json() : null; })
-          .catch(function () { return null; });
+        return null;
       })
-      .catch(function () {
-        return fetch(STATUS_FALLBACK + '?t=' + now, { cache: 'no-cache' })
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .catch(function () { return null; });
-      });
+      .catch(function () { return null; });
   }
 
   function check() {
@@ -171,7 +171,6 @@
     check();
   }
 
-  /* Раз в минуту перепроверяем статус, если вкладка открыта */
   setInterval(function () { _cacheAt = 0; check(); }, 60000);
 
   window.AZFWMaintenance = {
