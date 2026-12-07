@@ -1,66 +1,83 @@
 /* ============================================================
-   guard.js (maintenance.js) — Arizona Faraway — 26
-   Техрежим + Баннеры (БЕЗ КЭША)
+   maintenance.js — Arizona Faraway — 26
+   Полная версия: Тех.режим + Глобальные баннеры
    ============================================================ */
 (function () {
   'use strict';
 
   var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
+  var STATUS_API = API_BASE + '/api/site';
+  var BANNER_API = API_BASE + '/api/site/banner';
   
-  // Защита от петли (если мы уже на заглушке)
-  if (location.pathname.includes('maintenance.html')) return;
+  var CACHE_TTL = 30 * 1000;
+  var _cache = null;
+  var _cacheAt = 0;
 
-  // Проверка, админ ли это
-  var isAdmin = localStorage.getItem('azfw26_admin_token') !== null;
-
-  if (isAdmin) {
-    showAdminBar();
-    // Админам всё равно нужно проверить баннер
-    checkBanner();
-  } else {
-    // Обычным юзерам — проверяем тех.режим
-    fetch(API_BASE + '/api/site?t=' + Date.now(), { 
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-    })
-      .then(r => r.json())
-      .then(data => {
-        // Если в базе тех.режим = true -> кидаем на заглушку
-        if (data && data.maintenance === true) {
-          window.location.replace('maintenance.html');
-        } else {
-          // Если тех.режим выключен -> проверяем баннер
-          checkBanner();
-        }
-      }).catch((e) => { 
-          console.error("Ошибка проверки тех.режима", e);
-          checkBanner(); // Если API упал, всё равно показываем баннер
-      });
+  // ==========================================
+  // УТИЛИТЫ И ПРОВЕРКИ
+  // ==========================================
+  function isAdmin() {
+    try {
+      if (localStorage.getItem('azfw26_admin_token')) return true;
+      var session = localStorage.getItem('azfw26_admin_session');
+      if (session) {
+        var s = JSON.parse(session);
+        if (s && s.expires && s.expires > Date.now()) return true;
+      }
+    } catch (e) {}
+    return false;
   }
 
+  function isMaintenancePage() {
+    return /maintenance\.html?$/.test(location.pathname);
+  }
+  
+  function isAdminPage() {
+    return /admin\.html?$/.test(location.pathname);
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  // ==========================================
+  // 1. ПЛАШКА ДЛЯ АДМИНА (Красная)
+  // ==========================================
   function showAdminBar() {
     if (document.getElementById('azfw-admin-bar')) return;
+    if (!document.body) return;
+
     var bar = document.createElement('div');
     bar.id = 'azfw-admin-bar';
-    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:linear-gradient(90deg, #ef4444, #b91c1c);color:#fff;padding:10px 20px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-size:13px;font-weight:bold;box-shadow:0 4px 15px rgba(0,0,0,0.5);';
-    bar.innerHTML = '🚨 ВКЛЮЧЕН ТЕХ.РЕЖИМ! Обычные пользователи видят заглушку. <a href="admin.html" style="background:#fff;color:#b91c1c;padding:4px 10px;border-radius:5px;text-decoration:none;margin-left:15px;">В админку</a>';
+    bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999999;background:linear-gradient(90deg, #ef4444, #b91c1c);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:center;font-family:sans-serif;font-size:14px;font-weight:600;box-shadow:0 4px 15px rgba(0,0,0,0.5);';
+    bar.innerHTML = '🚨 <b>ВНИМАНИЕ: ВКЛЮЧЕН ТЕХ.РЕЖИМ!</b> Обычные пользователи видят заглушку. <a href="admin.html" style="background:#fff;color:#b91c1c;padding:4px 12px;border-radius:6px;text-decoration:none;margin-left:15px;font-weight:800;">В админку</a>';
+    
     document.body.prepend(bar);
-    document.body.style.marginTop = '40px';
+    document.body.style.marginTop = '50px'; // Сдвигаем контент вниз
   }
 
+  function hideAdminBar() {
+    var b = document.getElementById('azfw-admin-bar');
+    if (b) b.remove();
+    document.body.style.marginTop = '';
+  }
+
+  // ==========================================
+  // 2. ГЛОБАЛЬНЫЙ БАННЕР (Всплывающий)
+  // ==========================================
   function checkBanner() {
-    fetch(API_BASE + '/api/site/banner?t=' + Date.now(), { 
-        cache: 'no-store',
-        headers: { 'Cache-Control': 'no-cache' }
-    })
-      .then(r => r.json())
+    if (isAdminPage() || isMaintenancePage()) return;
+
+    fetch(BANNER_API + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
       .then(data => {
         if (!data || !data.active) return;
         
         var lastSeen = localStorage.getItem('azfw_last_banner_time');
         var cooldownMs = (data.cooldown || 30) * 60 * 1000;
         
-        // Если время кулдауна еще не прошло - не показываем
         if (lastSeen && (Date.now() - parseInt(lastSeen) < cooldownMs)) return;
 
         showBanner(data);
@@ -73,7 +90,7 @@
     
     var overlay = document.createElement('div');
     overlay.id = 'azfw-global-banner';
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity 0.3s;';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:999998;background:rgba(0,0,0,0.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity 0.3s;';
 
     overlay.innerHTML = `
       <div style="background:#121622;border:1px solid #293146;border-radius:20px;max-width:500px;width:100%;padding:30px;text-align:center;position:relative;box-shadow:0 20px 50px rgba(0,0,0,0.8);transform:scale(0.9);transition:transform 0.3s;font-family:'Inter',sans-serif;">
@@ -113,4 +130,86 @@
       setTimeout(() => overlay.remove(), 300);
     });
   }
+
+  // ==========================================
+  // 3. ПРОВЕРКА ТЕХ.РЕЖИМА
+  // ==========================================
+  function fetchState() {
+    var now = Date.now();
+    if (_cache && now - _cacheAt < CACHE_TTL) return Promise.resolve(_cache);
+
+    return fetch(STATUS_API + '?t=' + now, { 
+        cache: 'no-store',
+        headers: { 'Cache-Control': 'no-cache' }
+    })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (data) { _cache = data; _cacheAt = now; return data; }
+      return null;
+    })
+    .catch(function () { return null; });
+  }
+
+  function apply(state) {
+    if (!state) return;
+
+    var isMaint = false;
+    if (state.maintenance === true) isMaint = true;
+    else if (state.maintenance && typeof state.maintenance === 'object') {
+      isMaint = !!state.maintenance.enabled;
+    }
+
+    var isAdminUser = isAdmin();
+    var onMaint = isMaintenancePage();
+    var onAdmin = isAdminPage();
+
+    // Если мы на странице админки, мы вообще ничего не делаем и не редиректим
+    if (onAdmin) {
+      if (isMaint) showAdminBar();
+      else hideAdminBar();
+      return;
+    }
+
+    // Логика для обычных страниц
+    if (isMaint) {
+      if (isAdminUser) {
+        // Админ видит сайт + плашку
+        showAdminBar();
+      } else {
+        // Обычный юзер летит на заглушку (если он еще не там)
+        if (!onMaint) {
+          try { sessionStorage.setItem('azfw26_maint_from', location.pathname); } catch (e) {}
+          location.replace('maintenance.html');
+        }
+      }
+    } else {
+      // Техрежим выключен
+      hideAdminBar();
+      if (onMaint && !isAdminUser) {
+        // Если мы на заглушке, но техрежим выключили - кидаем на главную
+        location.replace('index.html');
+      }
+    }
+  }
+
+  function check() {
+    fetchState().then(apply).catch(function () { apply(null); });
+  }
+
+  // ==========================================
+  // ЗАПУСК
+  // ==========================================
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      check();
+      checkBanner();
+    });
+  } else {
+    check();
+    checkBanner();
+  }
+
+  // Проверяем статус каждые 30 секунд
+  setInterval(function () { _cacheAt = 0; check(); }, 30000);
+
 })();

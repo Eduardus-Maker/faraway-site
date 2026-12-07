@@ -311,6 +311,7 @@ button { cursor: pointer; }
   <!-- SECTIONS -->
   <section class="view" id="view-sections">
     <div class="grid">
+      <!-- Разделы -->
       <article class="panel">
         <h2><span class="ico">🧩</span>Управление разделами</h2>
         <p class="hint">Включай или выключай блоки на сайте.</p>
@@ -322,9 +323,8 @@ button { cursor: pointer; }
         </div>
         <button class="btn primary" id="saveSections" style="margin-top:18px">Сохранить разделы</button>
       </article>
-    </div>
-  </section>
 
+      <!-- Баннер -->
       <article class="panel">
         <h2><span class="ico">📢</span>Глобальный Баннер на сайте</h2>
         <p class="hint">Всплывающее окно с размытием. Показывается раз в N минут.</p>
@@ -344,6 +344,8 @@ button { cursor: pointer; }
         </div>
         <button class="btn primary" id="saveBanner">💾 Сохранить баннер</button>
       </article>
+    </div>
+  </section>
 
   <!-- MODERATORS -->
   <section class="view" id="view-moderators">
@@ -389,7 +391,7 @@ const STORAGE_KEY = 'azfw26_admin_token';
 
 let adminToken = localStorage.getItem(STORAGE_KEY) || '';
 let items = [], maintOn = false, currentRole = null;
-let currentGhPath = null, currentGhSha = null, currentGhDir = ''; // Для проводника
+let currentGhPath = null, currentGhSha = null, currentGhDir = ''; 
 let editorMode = 'code', toastTimer;
 let editingNewsId = null, editingPostId = null;
 
@@ -490,7 +492,7 @@ async function loadAll() {
   await Promise.allSettled([
     loadStats(), loadItems(), loadMaint(), loadModeration(),
     loadGhFiles(), loadConfig(), loadModApps(), loadRoles(),
-    loadNews(), loadCommunity()
+    loadNews(), loadCommunity(), loadBanner()
   ]);
 }
 
@@ -522,7 +524,12 @@ async function loadItems() {
 async function loadMaint() {
   try {
     const d = await api('/api/admin/site');
-    maintOn = !!(d.maintenance === true || d.maintenance?.enabled);
+    // Проверяем, пришел ли объект или булево
+    if (typeof d.maintenance === 'object' && d.maintenance !== null) {
+        maintOn = !!d.maintenance.enabled;
+    } else {
+        maintOn = !!d.maintenance;
+    }
     $('toggleMaint').classList.toggle('hidden', maintOn);
     $('toggleMaintOff').classList.toggle('hidden', !maintOn);
   } catch {}
@@ -755,16 +762,16 @@ $('saveRole').addEventListener('click', async () => {
   } catch (e) { toast(e.message, true); }
 });
 
-/* ================= РАЗДЕЛЫ ================= */
+/* ================= РАЗДЕЛЫ И БАННЕР ================= */
 async function loadConfig() {
   try {
     const d = await api('/api/admin/config');
     const s = d.sections || {};
-    $('sec-updates').checked = s.updates !== false;
-    $('sec-news').checked = s.news !== false;
-    $('sec-community').checked = s.community !== false;
-    $('sec-moderatorForm').checked = s.moderatorForm === true;
-  } catch {}
+    if($('sec-updates')) $('sec-updates').checked = s.updates !== false;
+    if($('sec-news')) $('sec-news').checked = s.news !== false;
+    if($('sec-community')) $('sec-community').checked = s.community !== false;
+    if($('sec-moderatorForm')) $('sec-moderatorForm').checked = s.moderatorForm === true;
+  } catch(e) { console.error(e); }
 }
 
 $('saveSections').addEventListener('click', async () => {
@@ -776,8 +783,35 @@ $('saveSections').addEventListener('click', async () => {
   };
   try {
     await api('/api/admin/config', { method: 'POST', body: JSON.stringify({ sections }) });
-    toast('Разделы сохранены');
-  } catch (e) { toast(e.message, true); }
+    toast('Разделы сохранены!');
+  } catch(e) { toast(e.message, true); }
+});
+
+async function loadBanner() {
+  try {
+    const d = await api('/api/site/banner'); 
+    if($('bannerTitle')) $('bannerTitle').value = d.title || '';
+    if($('bannerText')) $('bannerText').value = d.text || '';
+    if($('bannerImage')) $('bannerImage').value = d.image || '';
+    if($('bannerCooldown')) $('bannerCooldown').value = d.cooldown || 30;
+    if($('bannerDelay')) $('bannerDelay').value = d.delay || 5;
+    if($('bannerActive')) $('bannerActive').checked = d.active || false;
+  } catch(e) { console.error('Ошибка загрузки баннера', e); }
+}
+
+$('saveBanner')?.addEventListener('click', async () => {
+  const data = {
+    title: $('bannerTitle').value.trim(),
+    text: $('bannerText').value.trim(),
+    image: $('bannerImage').value.trim(),
+    cooldown: Number($('bannerCooldown').value) || 30,
+    delay: Number($('bannerDelay').value) || 5,
+    active: $('bannerActive').checked
+  };
+  try {
+    await api('/api/admin/site/banner', { method: 'POST', body: JSON.stringify(data) });
+    toast('Баннер сохранен!');
+  } catch(e) { toast(e.message, true); }
 });
 
 /* ================= TELEGRAM ================= */
@@ -795,14 +829,11 @@ $('tgSend').addEventListener('click', async () => {
 /* ==========================================================
    GITHUB FULL EXPLORER (Проводник по всем файлам)
    ========================================================== */
-
-// Инициализация проводника (загрузка корня)
 async function loadGhFiles(path = '') {
   currentGhDir = path;
   const el = $('ghFilesList');
   const breadcrumbs = $('ghBreadcrumbs');
 
-  // Рисуем путь (хлебные крошки)
   if (!path) {
     breadcrumbs.innerHTML = 'Корень репозитория /';
   } else {
@@ -831,7 +862,6 @@ async function loadGhFiles(path = '') {
       return;
     }
 
-    // Сначала папки, потом файлы
     files.sort((a, b) => {
       if (a.type === 'dir' && b.type !== 'dir') return -1;
       if (a.type !== 'dir' && b.type === 'dir') return 1;
@@ -841,7 +871,6 @@ async function loadGhFiles(path = '') {
     el.innerHTML = files.map(f => {
       const isDir = f.type === 'dir';
       const icon = isDir ? '<span class="folder-icon">📁</span>' : '<span class="file-icon">📄</span>';
-      // Если это папка - кликаем и заходим, если файл - открываем
       const clickAction = isDir ? `loadGhFiles('${f.path}')` : `openGhFile('${f.path}')`;
       
       return `
@@ -859,12 +888,10 @@ async function loadGhFiles(path = '') {
     el.innerHTML = `<div class="empty" style="color:var(--red)">Ошибка: ${esc(e.message)}</div>`;
   }
 }
-
-window.loadGhFiles = loadGhFiles; // Делаем глобальной для onclick
+window.loadGhFiles = loadGhFiles;
 
 $('ghRefreshList').addEventListener('click', () => loadGhFiles(currentGhDir));
 
-// Открытие файла для редактирования
 async function openGhFile(path) {
   try {
     const d = await api('/api/admin/github/file?path=' + encodeURIComponent(path));
@@ -876,17 +903,14 @@ async function openGhFile(path) {
     $('ghEditorBbcode').value = '';
     $('ghCommitMsg').value = 'Update ' + path;
     
-    // Показываем редактор
     $('ghEditor').classList.remove('hidden');
     
-    // Если это JSON и лежит в updates - даем кнопку BB-code
     if (path.endsWith('.json') && path.includes('updates')) {
       $('btnModeBbcode').classList.remove('hidden');
       try {
-        // Пробуем сконвертировать в BB-code
         const json = JSON.parse(d.content);
         $('ghEditorBbcode').value = jsonToBbcode(json);
-      } catch(e) { /* Если JSON кривой, BB-code не сгенерируется */ }
+      } catch(e) {}
     } else {
       $('btnModeBbcode').classList.add('hidden');
       setEditorMode('code');
@@ -897,19 +921,17 @@ async function openGhFile(path) {
 }
 window.openGhFile = openGhFile;
 
-// Создание нового файла
 $('ghNewFileTop').addEventListener('click', () => {
   const name = prompt('Имя нового файла (например, script.js или 2026-11-01.json):');
   if (!name) return;
   
-  // Если мы в корне, создаст в корне. Если в папке - создаст в папке.
   const fullPath = currentGhDir ? `${currentGhDir}/${name}` : name;
   
   currentGhPath = fullPath;
-  currentGhSha = null; // null означает создание нового файла в GitHub API
+  currentGhSha = null;
   
   $('ghEditPath').textContent = fullPath;
-  $('ghEditorContent').value = ''; // Пустой файл
+  $('ghEditorContent').value = '';
   $('ghEditorBbcode').value = '';
   $('ghCommitMsg').value = 'Create ' + fullPath;
   
@@ -917,7 +939,6 @@ $('ghNewFileTop').addEventListener('click', () => {
   setEditorMode('code');
 });
 
-// Переключение режимов (Код / BB-code)
 function setEditorMode(mode) {
   editorMode = mode;
   document.querySelectorAll('.editor-head [data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
@@ -929,10 +950,8 @@ document.querySelectorAll('.editor-head [data-mode]').forEach(b => {
   b.addEventListener('click', () => {
     try {
       if (editorMode === 'code' && b.dataset.mode === 'bbcode') {
-        // Конвертируем JSON -> BB-code
         $('ghEditorBbcode').value = jsonToBbcode(JSON.parse($('ghEditorContent').value));
       } else if (editorMode === 'bbcode' && b.dataset.mode === 'code') {
-        // Конвертируем BB-code -> JSON
         $('ghEditorContent').value = JSON.stringify(bbcodeToJson($('ghEditorBbcode').value), null, 2);
       }
       setEditorMode(b.dataset.mode);
@@ -940,16 +959,13 @@ document.querySelectorAll('.editor-head [data-mode]').forEach(b => {
   });
 });
 
-// Сохранение файла
 $('ghSave').addEventListener('click', async () => {
   if (!currentGhPath) return;
   try {
     let content = $('ghEditorContent').value;
-    // Если выбран режим BB-code, конвертируем его в JSON перед сохранением
     if (editorMode === 'bbcode') {
       content = JSON.stringify(bbcodeToJson($('ghEditorBbcode').value), null, 2);
     }
-    // Валидация JSON (если это .json файл)
     if (currentGhPath.endsWith('.json')) {
         JSON.parse(content);
     }
@@ -968,8 +984,7 @@ $('ghSave').addEventListener('click', async () => {
     });
     
     toast('Сохранено в GitHub');
-    await loadGhFiles(currentGhDir); // Обновляем список
-    // Закрываем редактор при создании, оставляем открытым при редактировании
+    await loadGhFiles(currentGhDir);
     if (!currentGhSha) $('ghEditor').classList.add('hidden');
     
   } catch (e) {
@@ -979,7 +994,6 @@ $('ghSave').addEventListener('click', async () => {
   }
 });
 
-// Удаление файла
 $('ghDelete').addEventListener('click', async () => {
   if (!currentGhPath || !currentGhSha) return toast('Файл не выбран', true);
   if (!confirm('Удалить файл ' + currentGhPath + '?')) return;
@@ -996,7 +1010,6 @@ $('ghDelete').addEventListener('click', async () => {
 
 $('ghCloseEditor').addEventListener('click', () => $('ghEditor').classList.add('hidden'));
 
-// --- ПАРСЕРЫ BB-CODE ---
 function parseAttrs(s) {
   const o = {}, re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))/g;
   let m;
@@ -1035,59 +1048,6 @@ $('nav').addEventListener('click', e => {
   document.querySelectorAll('.nav button').forEach(x => x.classList.toggle('active', x === b));
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === 'view-' + b.dataset.view));
 });
-
-async function loadBanner() {
-  try {
-    const d = await api('/api/site/banner'); 
-    document.getElementById('bannerTitle').value = d.title || '';
-    document.getElementById('bannerText').value = d.text || '';
-    document.getElementById('bannerImage').value = d.image || '';
-    document.getElementById('bannerCooldown').value = d.cooldown || 30;
-    document.getElementById('bannerDelay').value = d.delay || 5;
-    document.getElementById('bannerActive').checked = d.active || false;
-  } catch(e) { console.error('Ошибка загрузки баннера', e); }
-}
-
-document.getElementById('saveBanner')?.addEventListener('click', async () => {
-  const data = {
-    title: document.getElementById('bannerTitle').value.trim(),
-    text: document.getElementById('bannerText').value.trim(),
-    image: document.getElementById('bannerImage').value.trim(),
-    cooldown: Number(document.getElementById('bannerCooldown').value) || 30,
-    delay: Number(document.getElementById('bannerDelay').value) || 5,
-    active: document.getElementById('bannerActive').checked
-  };
-  try {
-    await api('/api/admin/site/banner', { method: 'POST', body: JSON.stringify(data) });
-    toast('Баннер сохранен!');
-  } catch(e) { toast(e.message, true); }
-});
-
-// ================= РАЗДЕЛЫ =================
-async function loadConfig() {
-  try {
-    const d = await api('/api/admin/config');
-    const s = d.sections || {};
-    if(document.getElementById('sec-updates')) document.getElementById('sec-updates').checked = s.updates !== false;
-    if(document.getElementById('sec-news')) document.getElementById('sec-news').checked = s.news !== false;
-    if(document.getElementById('sec-community')) document.getElementById('sec-community').checked = s.community !== false;
-    if(document.getElementById('sec-moderatorForm')) document.getElementById('sec-moderatorForm').checked = s.moderatorForm === true;
-  } catch(e) { console.error(e); }
-}
-
-document.getElementById('saveSections')?.addEventListener('click', async () => {
-  const sections = {
-    updates: document.getElementById('sec-updates').checked,
-    news: document.getElementById('sec-news').checked,
-    community: document.getElementById('sec-community').checked,
-    moderatorForm: document.getElementById('sec-moderatorForm').checked
-  };
-  try {
-    await api('/api/admin/config', { method: 'POST', body: JSON.stringify({ sections }) });
-    toast('Разделы сохранены!');
-  } catch(e) { toast(e.message, true); }
-});
-
 </script>
 </body>
 </html>
