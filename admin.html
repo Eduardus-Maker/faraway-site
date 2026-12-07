@@ -1063,6 +1063,31 @@ document.getElementById('saveBanner')?.addEventListener('click', async () => {
   } catch(e) { toast(e.message, true); }
 });
 
+// ================= РАЗДЕЛЫ =================
+async function loadConfig() {
+  try {
+    const d = await api('/api/admin/config');
+    const s = d.sections || {};
+    if(document.getElementById('sec-updates')) document.getElementById('sec-updates').checked = s.updates !== false;
+    if(document.getElementById('sec-news')) document.getElementById('sec-news').checked = s.news !== false;
+    if(document.getElementById('sec-community')) document.getElementById('sec-community').checked = s.community !== false;
+    if(document.getElementById('sec-moderatorForm')) document.getElementById('sec-moderatorForm').checked = s.moderatorForm === true;
+  } catch(e) { console.error(e); }
+}
+
+document.getElementById('saveSections')?.addEventListener('click', async () => {
+  const sections = {
+    updates: document.getElementById('sec-updates').checked,
+    news: document.getElementById('sec-news').checked,
+    community: document.getElementById('sec-community').checked,
+    moderatorForm: document.getElementById('sec-moderatorForm').checked
+  };
+  try {
+    await api('/api/admin/config', { method: 'POST', body: JSON.stringify({ sections }) });
+    toast('Разделы сохранены!');
+  } catch(e) { toast(e.message, true); }
+});
+
 </script>
 </body>
 </html>
