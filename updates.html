@@ -683,30 +683,58 @@ function renderAuth(){
 async function loadPosts(){
   const feed = document.getElementById('postFeed');
   try {
-    const r = await fetch(API_BASE + '/api/posts?t=' + Date.now());
-    if(!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    const posts = data.posts || [];
-    document.getElementById('tabCountCommunity').textContent = posts.length;
+    // Грузим параллельно посты с сайта и из ТГ
+    const [siteRes, tgRes] = await Promise.all([
+        fetch(API_BASE + '/api/posts?t=' + Date.now()),
+        fetch(API_BASE + '/api/tg-posts?t=' + Date.now())
+    ]);
+    
+    const siteData = siteRes.ok ? await siteRes.json() : { posts: [] };
+    const tgData = tgRes.ok ? await tgRes.json() : { posts: [] };
+    
+    // Объединяем
+    let allPosts = [...(siteData.posts || []), ...(tgData.posts || [])];
+    
+    // Сортируем от новых к старым
+    allPosts.sort((a, b) => {
+        const timeA = a.created_at ? a.created_at : new Date(a.time || a.date).getTime();
+        const timeB = b.created_at ? b.created_at : new Date(b.time || b.date).getTime();
+        return timeB - timeA;
+    });
 
-    if(!posts.length){
+    document.getElementById('tabCountCommunity').textContent = allPosts.length;
+
+    if(!allPosts.length){
       feed.innerHTML = '<div class="empty-state"><span class="big">💬</span><h3>Постов пока нет</h3><p>Будь первым, кто что-нибудь напишет.</p></div>';
       return;
     }
 
-    feed.innerHTML = posts.map(p => `
+    feed.innerHTML = allPosts.map(p => {
+      const d = new Date(p.created_at || p.time || p.date);
+      const dateStr = d.toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+      
+      const isTg = p.id && String(p.id).startsWith('tg_');
+      const authorName = isTg ? '📢 ' + p.name : (p.name || ('@' + p.username));
+      
+      return `
       <article class="post">
         <div class="ph">
-          <div class="av">${p.photo_url ? `<img src="${escapeHTML(p.photo_url)}" alt="">` : (p.name || p.username || 'U').charAt(0).toUpperCase()}</div>
+          <div class="av" style="${isTg ? 'background:#229ED9' : ''}">${p.photo_url ? `<img src="${escapeHTML(p.photo_url)}" alt="">` : (authorName).charAt(0).toUpperCase()}</div>
           <div class="who">
-            <b>${escapeHTML(p.name || ('@' + p.username))}</b>
-            <span>@${escapeHTML(p.username)} · ${fmtDate(p.created_at)}</span>
+            <b>${escapeHTML(authorName)}</b>
+            <span>@${escapeHTML(p.username)} · ${dateStr}</span>
           </div>
         </div>
         <div class="txt">${escapeHTML(p.text)}</div>
-        <div class="ft"><span>👍 ${p.likes || 0}</span><span>💬 ${p.comments || 0}</span></div>
+        ${p.image ? `<div style="margin-top:12px;"><img src="${escapeHTML(p.image)}" style="max-width:100%;border-radius:12px;max-height:400px;object-fit:cover;"></div>` : ''}
+        <div class="ft">
+          ${isTg 
+            ? `<a href="${p.link}" target="_blank" style="color:#229ed9;text-decoration:none;font-weight:bold;">Открыть в Telegram ↗</a>` 
+            : `<span>👍 ${p.likes || 0}</span><span>💬 ${p.comments || 0}</span>`
+          }
+        </div>
       </article>
-    `).join('');
+    `}).join('');
   } catch(e){
     feed.innerHTML = '<div class="empty-state"><span class="big">⚠️</span><h3>Не удалось загрузить</h3><p>' + escapeHTML(e.message) + '</p></div>';
   }
