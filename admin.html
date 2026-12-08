@@ -262,7 +262,13 @@ button { cursor: pointer; }
           <h2><span class="ico">🔌</span>Будущая интеграция с Telegram</h2>
           <p class="hint">Здесь будет настройка переноса постов из Telegram на сайт. Пока бот не подключён: публикации создаются вручную, существующий API постов не меняется.</p>
           <div class="formgrid">
-            <div class="field full"><label for="tgPostsSource">Источник Telegram (канал или чат) — задел для интеграции</label><input id="tgPostsSource" placeholder="@channel или ссылка на канал" disabled></div>
+        <div class="field full">
+            <label for="tgPostsSource">Источник Telegram (без @, например: arizona_faraway26)</label>
+            <input id="tgPostsSource" placeholder="arizona_faraway26">
+        </div>
+        <div class="actions" style="margin-bottom:10px;">
+            <button class="btn primary" id="saveTgSource">Сохранить канал</button>
+        </div>
           </div>
           <p class="hint" style="margin-bottom:0">После подключения бот сможет получать посты из указанного источника и передавать их в раздел «Посты» через API.</p>
         </article>
@@ -1149,7 +1155,21 @@ function jsonToBbcode(j) {
   return out + '[/update]';
 }
 
-/* ================= НАВИГАЦИЯ ================= */
+async function loadTgSource() {
+    try {
+        const d = await api('/api/admin/tg-source');
+        if ($('tgPostsSource')) $('tgPostsSource').value = d.source || '';
+    } catch(e) {}
+}
+
+document.getElementById('saveTgSource')?.addEventListener('click', async () => {
+    const source = $('tgPostsSource').value.trim().replace('@', '').replace('https://t.me/', '');
+    try {
+        await api('/api/admin/tg-source', { method: 'POST', body: JSON.stringify({ source }) });
+        toast('Источник Telegram сохранен!');
+    } catch(e) { toast(e.message, true); }
+});
+
 $('nav').addEventListener('click', e => {
   const b = e.target.closest('[data-view]');
   if (!b) return;
