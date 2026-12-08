@@ -120,6 +120,13 @@ button { cursor: pointer; }
   .nav button { white-space: nowrap; }
   .formgrid { grid-template-columns: 1fr; }
 }
+
+.image-input-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.image-input-row input[type="text"],.image-input-row input:not([type="file"]){flex:1;min-width:220px}
+.image-input-row input[type="file"]{max-width:100%;width:auto;padding:7px;border:1px dashed var(--border);border-radius:10px;background:var(--panel);color:var(--text);font-size:12px}
+.image-preview{margin-top:8px;display:flex;align-items:center;gap:10px;min-height:0;flex-wrap:wrap}
+.image-preview img{max-height:90px;max-width:min(100%,360px);object-fit:contain;border:1px solid var(--border);border-radius:8px}
+.image-preview .preview-url{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -210,7 +217,14 @@ button { cursor: pointer; }
         <h2><span class="ico">📰</span>Новости сайта</h2>
         <div class="formgrid">
           <div class="field"><label>Заголовок</label><input id="newsTitle" placeholder="Заголовок новости"></div>
-          <div class="field"><label>Изображение (URL)</label><input id="newsImage" placeholder="https://…"></div>
+          <div class="field full">
+            <label for="newsImage">Изображение (ссылка или загрузка)</label>
+            <div class="image-input-row">
+              <input id="newsImage" placeholder="https://…" autocomplete="url">
+              <input type="file" id="newsImageFile" accept="image/*" aria-label="Выбрать изображение новости">
+            </div>
+            <div id="newsImagePreview" class="image-preview" aria-live="polite"></div>
+          </div>
           <div class="field full"><label>Текст новости</label><textarea id="newsText" style="min-height:180px" placeholder="Текст публикации"></textarea></div>
         </div>
         <div class="actions">
@@ -331,7 +345,14 @@ button { cursor: pointer; }
         
         <div class="formgrid">
           <div class="field"><label>Заголовок</label><input id="bannerTitle" placeholder="Например: Важное объявление!"></div>
-          <div class="field"><label>Картинка (URL, необязательно)</label><input id="bannerImage" placeholder="https://..."></div>
+          <div class="field full">
+            <label for="bannerImage">Картинка (ссылка или загрузка, необязательно)</label>
+            <div class="image-input-row">
+              <input id="bannerImage" placeholder="https://…" autocomplete="url">
+              <input type="file" id="bannerImageFile" accept="image/*" aria-label="Выбрать изображение баннера">
+            </div>
+            <div id="bannerImagePreview" class="image-preview" aria-live="polite"></div>
+          </div>
           <div class="field full"><label>Текст баннера</label><textarea id="bannerText" style="min-height:80px"></textarea></div>
           
           <div class="field"><label>Показывать раз в (минут)</label><input type="number" id="bannerCooldown" value="30"></div>
@@ -590,6 +611,7 @@ $('newsList').addEventListener('click', async e => {
       $('newsTitle').value = n.title || '';
       $('newsText').value = n.text || n.content || '';
       $('newsImage').value = n.image || n.image_url || '';
+      renderImagePreview($('newsImage'), $('newsImagePreview')); 
       $('newsPublish').textContent = 'Сохранить изменения';
     } catch (err) { toast(err.message, true); }
   }
@@ -618,7 +640,7 @@ $('newsPublish').addEventListener('click', async () => {
 
 function resetNews() {
   editingNewsId = null;
-  $('newsTitle').value = ''; $('newsText').value = ''; $('newsImage').value = '';
+  $('newsTitle').value = ''; $('newsText').value = ''; $('newsImage').value = ''; $('newsImageFile').value = ''; $('newsImagePreview').replaceChildren();
   $('newsPublish').textContent = 'Опубликовать новость';
 }
 $('newsCancelEdit').addEventListener('click', resetNews);
@@ -792,7 +814,7 @@ async function loadBanner() {
     const d = await api('/api/site/banner'); 
     if($('bannerTitle')) $('bannerTitle').value = d.title || '';
     if($('bannerText')) $('bannerText').value = d.text || '';
-    if($('bannerImage')) $('bannerImage').value = d.image || '';
+    if($('bannerImage')) { $('bannerImage').value = d.image || ''; renderImagePreview($('bannerImage'), $('bannerImagePreview')); }
     if($('bannerCooldown')) $('bannerCooldown').value = d.cooldown || 30;
     if($('bannerDelay')) $('bannerDelay').value = d.delay || 5;
     if($('bannerActive')) $('bannerActive').checked = d.active || false;
@@ -845,7 +867,10 @@ async function uploadFileToR2(fileInput, hiddenInput, previewDiv) {
 
     const r = await fetch(tunnelUrl + '/upload', {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer bot_secret_connect_2281007' }, // Защита, чтобы не спамили
+      headers: { 
+        'Authorization': 'Bearer bot_secret_connect_2281007',
+        'ngrok-skip-browser-warning': 'true' // <--- ВОТ ЭТА СТРОКА ОБХОДИТ ЗАЩИТУ NGROK
+      }, 
       body: formData
     });
     
@@ -861,6 +886,30 @@ async function uploadFileToR2(fileInput, hiddenInput, previewDiv) {
     toast(e.message, true);
   }
 }
+
+function renderImagePreview(input, preview) {
+  if (!input || !preview) return;
+  const value = input.value.trim();
+  preview.replaceChildren();
+  if (!value) return;
+  let parsed;
+  try { parsed = new URL(value); } catch { return; }
+  if (!['http:', 'https:'].includes(parsed.protocol)) return;
+  const img = document.createElement('img');
+  img.src = parsed.href;
+  img.alt = 'Предпросмотр изображения';
+  img.loading = 'lazy';
+  img.onerror = () => { preview.replaceChildren(); };
+  const link = document.createElement('span');
+  link.className = 'preview-url';
+  link.textContent = parsed.href;
+  preview.append(img, link);
+}
+
+$('newsImage')?.addEventListener('input', () => renderImagePreview($('newsImage'), $('newsImagePreview')));
+$('bannerImage')?.addEventListener('input', () => renderImagePreview($('bannerImage'), $('bannerImagePreview')));
+$('newsImageFile')?.addEventListener('change', e => uploadFileToR2(e.target, $('newsImage'), $('newsImagePreview')));
+$('bannerImageFile')?.addEventListener('change', e => uploadFileToR2(e.target, $('bannerImage'), $('bannerImagePreview')));
 
 /* ==========================================================
    GITHUB FULL EXPLORER (Проводник по всем файлам)
