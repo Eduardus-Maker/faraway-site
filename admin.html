@@ -243,6 +243,14 @@ button { cursor: pointer; }
         <h2><span class="ico">💬</span>Публикация в сообществе</h2>
         <div class="formgrid">
           <div class="field"><label>Имя автора</label><input id="postAuthor" value="Администрация"></div>
+          <div class="field full">
+            <label for="postImage">Изображение поста (ссылка или загрузка)</label>
+            <div class="image-input-row">
+              <input id="postImage" placeholder="https://…" autocomplete="url">
+              <input type="file" id="postImageFile" accept="image/*" aria-label="Выбрать изображение поста">
+            </div>
+            <div id="postImagePreview" class="image-preview" aria-live="polite"></div>
+          </div>
           <div class="field full"><label>Текст поста</label><textarea id="postAdminText" style="min-height:160px" placeholder="Текст поста"></textarea></div>
         </div>
         <div class="actions">
@@ -250,6 +258,14 @@ button { cursor: pointer; }
           <button class="btn ghost" id="communityCancelEdit">Отмена</button>
         </div>
         <div class="list" id="communityList" style="margin-top:18px"><div class="empty">Загрузка…</div></div>
+        <article class="panel" style="margin-top:18px;background:#0b0e1780">
+          <h2><span class="ico">🔌</span>Будущая интеграция с Telegram</h2>
+          <p class="hint">Здесь будет настройка переноса постов из Telegram на сайт. Пока бот не подключён: публикации создаются вручную, существующий API постов не меняется.</p>
+          <div class="formgrid">
+            <div class="field full"><label for="tgPostsSource">Источник Telegram (канал или чат) — задел для интеграции</label><input id="tgPostsSource" placeholder="@channel или ссылка на канал" disabled></div>
+          </div>
+          <p class="hint" style="margin-bottom:0">После подключения бот сможет получать посты из указанного источника и передавать их в раздел «Посты» через API.</p>
+        </article>
       </article>
     </div>
   </section>
@@ -676,6 +692,8 @@ $('communityList').addEventListener('click', async e => {
       editingPostId = p.id;
       $('postAdminText').value = p.text || '';
       $('postAuthor').value = p.name || 'Администрация';
+      $('postImage').value = p.image || p.image_url || '';
+      renderImagePreview($('postImage'), $('postImagePreview'));
       $('communityPublish').textContent = 'Сохранить изменения';
     } catch (err) { toast(err.message, true); }
   }
@@ -691,7 +709,9 @@ $('communityList').addEventListener('click', async e => {
 $('communityPublish').addEventListener('click', async () => {
   const text = $('postAdminText').value.trim();
   if (text.length < 2) return toast('Введите текст поста', true);
-  const body = editingPostId ? { text } : { text, author_name: $('postAuthor').value.trim() || 'Администрация' };
+  const body = editingPostId
+    ? { text, image: $('postImage').value.trim() }
+    : { text, image: $('postImage').value.trim(), author_name: $('postAuthor').value.trim() || 'Администрация' };
   try {
     await api(editingPostId ? '/api/admin/posts/' + encodeURIComponent(editingPostId) : '/api/admin/posts', {
       method: editingPostId ? 'PUT' : 'POST', body: JSON.stringify(body)
@@ -704,6 +724,7 @@ $('communityPublish').addEventListener('click', async () => {
 function resetCommunity() {
   editingPostId = null;
   $('postAdminText').value = ''; $('postAuthor').value = 'Администрация';
+  $('postImage').value = ''; $('postImageFile').value = ''; $('postImagePreview').replaceChildren();
   $('communityPublish').textContent = 'Опубликовать пост';
 }
 $('communityCancelEdit').addEventListener('click', resetCommunity);
@@ -910,6 +931,8 @@ $('newsImage')?.addEventListener('input', () => renderImagePreview($('newsImage'
 $('bannerImage')?.addEventListener('input', () => renderImagePreview($('bannerImage'), $('bannerImagePreview')));
 $('newsImageFile')?.addEventListener('change', e => uploadFileToR2(e.target, $('newsImage'), $('newsImagePreview')));
 $('bannerImageFile')?.addEventListener('change', e => uploadFileToR2(e.target, $('bannerImage'), $('bannerImagePreview')));
+$('postImage')?.addEventListener('input', () => renderImagePreview($('postImage'), $('postImagePreview')));
+$('postImageFile')?.addEventListener('change', e => uploadFileToR2(e.target, $('postImage'), $('postImagePreview')));
 
 /* ==========================================================
    GITHUB FULL EXPLORER (Проводник по всем файлам)
