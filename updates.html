@@ -479,13 +479,6 @@
   </section>
 
   <section class="panel" id="panel-community">
-    <div class="composer" id="composer" style="display:none">
-      <textarea id="postText" maxlength="2000" placeholder="Что нового? Гайд, скрин, мем, объявление…"></textarea>
-      <div class="bar">
-        <span class="char"><span id="charCount">0</span> / 2000</span>
-        <button class="btn btn-primary" id="postBtn">📤 Опубликовать</button>
-      </div>
-    </div>
     <div id="postFeed">
       <div class="loading-state">Загружаем посты…</div>
     </div>
@@ -661,20 +654,6 @@ async function loadNews(){
 /* ============================================================
    СООБЩЕСТВО
    ============================================================ */
-function renderAuth(){
-  const u = getTgUser();
-  const composer = document.getElementById('composer');
-  const hint = document.getElementById('loginHint');
-  const postText = document.getElementById('postText');
-  if(u){
-    composer.style.display = 'block';
-    hint.style.display = 'none';
-    postText.placeholder = 'Что нового, @' + (u.username || 'user') + '?';
-  } else {
-    composer.style.display = 'none';
-    hint.style.display = 'block';
-  }
-}
 
 async function loadPosts(){
   const feed = document.getElementById('postFeed');
@@ -736,54 +715,6 @@ async function loadPosts(){
   }
 }
 
-document.getElementById('loginBtn').addEventListener('click', () => {
-  const tgWa = window.Telegram && window.Telegram.WebApp;
-  if(tgWa && tgWa.initDataUnsafe && tgWa.initDataUnsafe.user){
-    const u = tgWa.initDataUnsafe.user;
-    localStorage.setItem(TG_KEY, JSON.stringify({
-      id: u.id, username: u.username || ('id' + u.id),
-      first_name: u.first_name || '', last_name: u.last_name || '',
-      photo_url: u.photo_url || ''
-    }));
-    renderAuth();
-    return;
-  }
-  const uname = prompt('Telegram username (без @):');
-  if(!uname) return;
-  const clean = uname.replace(/^@/, '').trim();
-  if(!/^[A-Za-z0-9_]{4,32}$/.test(clean)){ alert('Некорректный username'); return; }
-  localStorage.setItem(TG_KEY, JSON.stringify({
-    id: 'manual_' + clean, username: clean,
-    first_name: clean, last_name: '', photo_url: ''
-  }));
-  renderAuth();
-});
-
-document.getElementById('postText').addEventListener('input', e => {
-  document.getElementById('charCount').textContent = e.target.value.length;
-});
-
-document.getElementById('postBtn').addEventListener('click', async () => {
-  const u = getTgUser();
-  if(!u){ alert('Сначала войди'); return; }
-  const text = document.getElementById('postText').value.trim();
-  if(text.length < 2){ alert('Слишком коротко'); return; }
-  const btn = document.getElementById('postBtn');
-  btn.disabled = true;
-  try {
-    const r = await fetch(API_BASE + '/api/posts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, user: u })
-    });
-    if(!r.ok){ const d = await r.json().catch(() => ({})); throw new Error(d.error || 'HTTP ' + r.status); }
-    document.getElementById('postText').value = '';
-    document.getElementById('charCount').textContent = '0';
-    await loadPosts();
-  } catch(e){ alert('Ошибка: ' + e.message); }
-  finally { btn.disabled = false; }
-});
-
 /* ============================================================
    UI helpers
    ============================================================ */
@@ -803,7 +734,6 @@ toTop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}
 /* ============================================================
    СТАРТ
    ============================================================ */
-renderAuth();
 loadUpdates();
 loadNews();
 loadPosts();
