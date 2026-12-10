@@ -658,7 +658,7 @@ async function loadNews(){
 async function loadPosts(){
   const feed = document.getElementById('postFeed');
   try {
-    // Грузим параллельно посты с сайта и из ТГ
+    // 1. Грузим параллельно из БАЗЫ (посты от бота и игроков) и из ПАРСЕРА (последние 20 из ТГ)
     const [siteRes, tgRes] = await Promise.all([
         fetch(API_BASE + '/api/posts?t=' + Date.now()),
         fetch(API_BASE + '/api/tg-posts?t=' + Date.now())
@@ -667,32 +667,51 @@ async function loadPosts(){
     const siteData = siteRes.ok ? await siteRes.json() : { posts: [] };
     const tgData = tgRes.ok ? await tgRes.json() : { posts: [] };
     
-    // Объединяем
+    // 2. Объединяем всё в один массив
     let allPosts = [...(siteData.posts || []), ...(tgData.posts || [])];
     
-    // Сортируем от новых к старым
-    allPosts.sort((a, b) => {
-        const timeA = a.created_at ? a.created_at : new Date(a.time || a.date).getTime();
-        const timeB = b.created_at ? b.created_at : new Date(b.time || b.date).getTime();
+    // 3. УДАЛЯЕМ ДУБЛИКАТЫ
+    // Если пост пришел и от бота, и от парсера, мы оставляем только один экземпляр
+    const uniquePosts = [];
+    const seenTgIds = new Set();
+    
+    allPosts.forEach(p => {
+        if (p.tg_id) {
+            // Если это пост из ТГ, проверяем, не добавили ли мы его уже
+            if (!seenTgIds.has(p.tg_id)) {
+                seenTgIds.add(p.tg_id);
+                uniquePosts.push(p);
+            }
+        } else {
+            // Обычные посты с сайта просто добавляем
+            uniquePosts.push(p);
+        }
+    });
+    
+    // 4. Сортируем от новых к старым (по времени created_at)
+    uniquePosts.sort((a, b) => {
+        const timeA = a.created_at || new Date(a.date).getTime();
+        const timeB = b.created_at || new Date(b.date).getTime();
         return timeB - timeA;
     });
 
-    document.getElementById('tabCountCommunity').textContent = allPosts.length;
+    document.getElementById('tabCountCommunity').textContent = uniquePosts.length;
 
-    if(!allPosts.length){
+    if(!uniquePosts.length){
       feed.innerHTML = '<div class="empty-state"><span class="big">💬</span><h3>Постов пока нет</h3><p>Будь первым, кто что-нибудь напишет.</p></div>';
       return;
     }
 
-    feed.innerHTML = allPosts.map(p => {
-      const d = new Date(p.created_at || p.time || p.date);
+    // 5. Рендерим
+    feed.innerHTML = uniquePosts.map(p => {
+      const d = new Date(p.created_at || p.date);
       const dateStr = d.toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
       
-      const isTg = p.id && String(p.id).startsWith('tg_');
-      const authorName = isTg ? '📢 ' + p.name : (p.name || ('@' + p.username));
+      const isTg = p.tg_id != null; // Если есть tg_id, значит это пост из ТГ
+      const authorName = isTg ? '📢 ' + (p.name || 'Telegram') : (p.name || ('@' + p.username));
       
       return `
-      <article class="post">
+      <article class="post" style="${isTg ? 'border-left: 3px solid #229ED9;' : ''}">
         <div class="ph">
           <div class="av" style="${isTg ? 'background:#229ED9' : ''}">${p.photo_url ? `<img src="${escapeHTML(p.photo_url)}" alt="">` : (authorName).charAt(0).toUpperCase()}</div>
           <div class="who">
@@ -700,11 +719,11 @@ async function loadPosts(){
             <span>@${escapeHTML(p.username)} · ${dateStr}</span>
           </div>
         </div>
-        <div class="txt">${escapeHTML(p.text)}</div>
-        ${p.image ? `<div style="margin-top:12px;"><img src="${escapeHTML(p.image)}" style="max-width:100%;border-radius:12px;max-height:400px;object-fit:cover;"></div>` : ''}
-        <div class="ft">
+        ${p.text ? `<div class="txt" style="margin-bottom:12px;">${escapeHTML(p.text)}</div>` : ''}
+        ${p.image ? `<div style="border-radius:12px;overflow:hidden;margin-bottom:12px;background:#000;display:flex;justify-content:center;"><img src="${escapeHTML(p.image)}" style="width:100%;max-height:500px;object-fit:contain;"></div>` : ''}
+        <div class="ft" style="margin-top:10px;">
           ${isTg 
-            ? `<a href="${p.link}" target="_blank" style="color:#229ed9;text-decoration:none;font-weight:bold;">Открыть в Telegram ↗</a>` 
+            ? `<a href="${p.link}" target="_blank" style="color:#229ed9;text-decoration:none;font-weight:bold;display:inline-flex;align-items:center;gap:5px;">Открыть в Telegram ↗</a>` 
             : `<span>👍 ${p.likes || 0}</span><span>💬 ${p.comments || 0}</span>`
           }
         </div>
