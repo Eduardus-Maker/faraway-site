@@ -5,9 +5,16 @@
 (function () {
   'use strict';
 
-  var API_BASE = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') 
-    ? 'http://localhost:8787' 
-    : 'https://azfw26-api.eduardusmaker.workers.dev';
+  var currentHost = location.hostname;
+  var API_BASE = 'https://azfw26-api.eduardusmaker.workers.dev'; // По умолчанию
+
+  if (currentHost.includes('arzfaraway.ru')) {
+      API_BASE = 'https://api.arzfaraway.ru';
+  } else if (currentHost.includes('arizona-faraway.tech')) {
+      API_BASE = 'https://api.arizona-faraway.tech'; 
+  } else if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
+      API_BASE = 'http://localhost:8787';
+  }
 
   var SITE_KEY = 'azfw26_site_cache';
   var TOKEN_KEY = 'azfw26_admin_token';

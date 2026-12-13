@@ -441,7 +441,11 @@
 
 /* ===== ПЛАШКА ВЕРСИИ САЙТА ===== */
 (function() {
-  fetch('https://azfw26-api.eduardusmaker.workers.dev/api/site?t=' + Date.now())
+    var apiUrl = 'https://azfw26-api.eduardusmaker.workers.dev';
+    if (location.hostname.includes('arzfaraway.ru')) apiUrl = 'https://api.arzfaraway.ru';
+    else if (location.hostname.includes('arizona-faraway.tech')) apiUrl = 'https://api.arizona-faraway.tech';
+
+    fetch(apiUrl + '/api/site?t=' + Date.now())
     .then(r => r.json())
     .then(data => {
       if (data && data.version) {

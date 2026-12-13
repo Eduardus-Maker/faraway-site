@@ -5,7 +5,16 @@
 (function () {
   'use strict';
 
-  var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev";
+  var currentHost = window.location.hostname;
+  var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev"; // Адрес по умолчанию
+
+  if (currentHost.includes('arzfaraway.ru')) {
+      API_BASE = "https://api.arzfaraway.ru";
+  } else if (currentHost.includes('arizona-faraway.tech')) {
+      API_BASE = "https://api.arizona-faraway.tech"; // (если привяжешь к воркеру)
+  } else if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
+      API_BASE = "http://localhost:8787";
+  }
   
   // Если мы УЖЕ на заглушке или в админке — ничего не делаем (Защита от петли)
   if (location.pathname.includes('maintenance.html') || location.pathname.includes('admin.html')) return;

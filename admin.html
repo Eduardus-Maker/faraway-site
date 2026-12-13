@@ -429,7 +429,22 @@ button { cursor: pointer; }
 'use strict';
 
 /* ================= КОНФИГ ================= */
-const API_BASE = 'https://azfw26-api.eduardusmaker.workers.dev';
+const getApiBase = () => {
+    const host = window.location.hostname;
+    
+    if (host.includes('arzfaraway.ru')) {
+        return 'https://api.arzfaraway.ru';
+    }
+    if (host.includes('arizona-faraway.tech')) {
+        return 'https://api.arizona-faraway.tech';
+    }
+    if (host === 'localhost' || host === '127.0.0.1') {
+        return 'http://localhost:8787';
+    }
+    return 'https://azfw26-api.eduardusmaker.workers.dev';
+};
+
+const API_BASE = getApiBase();
 const STORAGE_KEY = 'azfw26_admin_token';
 
 let adminToken = localStorage.getItem(STORAGE_KEY) || '';
