@@ -9,9 +9,9 @@
   var API_BASE = "https://azfw26-api.eduardusmaker.workers.dev"; // Адрес по умолчанию
 
   if (currentHost.includes('arzfaraway.ru')) {
-      API_BASE = "https://api.arzfaraway.ru";
+      API_BASE = "https://azfw26-api.arzfaraway.ru";
   } else if (currentHost.includes('arizona-faraway.tech')) {
-      API_BASE = "https://api.arizona-faraway.tech"; // (если привяжешь к воркеру)
+      API_BASE = "https://azfw26-api.arizona-faraway.tech"; // (если привяжешь к воркеру)
   } else if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
       API_BASE = "http://localhost:8787";
   }
